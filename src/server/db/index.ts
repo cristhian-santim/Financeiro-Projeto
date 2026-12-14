@@ -1,0 +1,47 @@
+import Database from 'better-sqlite3'
+import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import * as schema from './schema'
+
+export type Db = BetterSQLite3Database<typeof schema> & { $client: Database.Database }
+
+const migrationsFolder = path.join(process.cwd(), 'drizzle')
+
+export function dataDir(): string {
+  const dir = (process.env.FINANCEIRO_DATA_DIR ?? '~/Documents/meu-financeiro-dados').replace(/^~/, os.homedir())
+  fs.mkdirSync(dir, { recursive: true })
+  return dir
+}
+
+function open(file: string): Db {
+  const sqlite = new Database(file)
+  if (file !== ':memory:') sqlite.pragma('journal_mode = WAL')
+  sqlite.pragma('synchronous = FULL')
+  sqlite.pragma('foreign_keys = ON')
+  sqlite.pragma('busy_timeout = 5000')
+  const db = drizzle(sqlite, { schema }) as Db
+  migrate(db, { migrationsFolder })
+  return db
+}
+
+// Uma única conexão por processo, mesmo com recarga de módulos do modo dev.
+const g = globalThis as unknown as { __financeiroDb?: Db }
+
+export function getDb(): Db {
+  return (g.__financeiroDb ??= open(path.join(dataDir(), 'financeiro.db')))
+}
+
+export function closeDb(): void {
+  g.__financeiroDb?.$client.close()
+  g.__financeiroDb = undefined
+}
+
+/** Banco em memória, com as migrações aplicadas (para testes). */
+export function createTestDb(): Db {
+  return open(':memory:')
+}
+
+export { schema }
