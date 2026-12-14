@@ -1,5 +1,5 @@
 import { describe, expect, test, beforeAll } from 'vitest'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -18,8 +18,11 @@ const collect = async (g: AsyncIterable<Uint8Array | string> | Iterable<Uint8Arr
   return Buffer.concat(parts)
 }
 
+// o Windows não traz `unzip`; lá o xlsx lido de volta pelo SheetJS (abaixo) já prova o zip
+const HAS_UNZIP = spawnSync('unzip', ['-v'], { stdio: 'ignore' }).status === 0
+
 describe('zip em fluxo', () => {
-  test('o unzip do sistema aceita o arquivo e os CRCs e conteúdos conferem (texto, acentos e binário grande)', async () => {
+  test.skipIf(!HAS_UNZIP)('o unzip do sistema aceita o arquivo e os CRCs e conteúdos conferem (texto, acentos e binário grande)', async () => {
     const big = Buffer.alloc(300_000)
     for (let i = 0; i < big.length; i++) big[i] = (i * 31) & 0xff
     const buf = await collect(zip([
