@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
-import { NAV, HELP, sectionOf } from '@/ui/shell/nav'
+import { NAV, HELP, sectionOf, subtabsOf, pageMeta } from '@/ui/shell/nav'
 import { Sidebar } from '@/ui/shell/Sidebar'
 import { ToastProvider, useToast } from '@/ui/shell/Toast'
 
@@ -26,6 +26,24 @@ describe('nav (mesmos grupos e rótulos do navHtml do app antigo)', () => {
     expect(sectionOf('/x')).toBeNull()
     expect(sectionOf('/lancamentos/')).toBe('diario')
     expect(sectionOf('/agenda/feriados')).toBe('agenda')
+  })
+})
+
+describe('cabeçalho e sub-abas de cada tela (pageHead/subtabs do app antigo)', () => {
+  test('título e subtítulo por rota', () => {
+    expect(pageMeta('/lancamentos')).toEqual(['Lançamentos', 'Tudo o que entrou e saiu. Clique em uma linha para editar'])
+    expect(pageMeta('/analise')).toEqual(['Gráficos', 'Evolução do ano e para onde o dinheiro vai'])
+    expect(pageMeta('/emprestimo')?.[0]).toBe('Pessoas e dívidas')
+    expect(pageMeta('/revisao')?.[0]).toBe('Ajustes')
+    expect(pageMeta('/configuracoes')?.[0]).toBe('Configurações')
+    expect(pageMeta('/x')).toBeNull()
+  })
+  test('grupos de sub-abas: gráficos, pessoas e dívidas, ajustes', () => {
+    expect(subtabsOf('/analise')).toEqual([{ label: 'Visão do ano', href: '/painel' }, { label: 'Categorias mês a mês', href: '/analise' }])
+    expect(subtabsOf('/emprestimo')?.map((t) => t.label)).toEqual(['Reembolsos e devedores', 'Empréstimo do pai'])
+    expect(subtabsOf('/dados/')?.map((t) => t.href)).toEqual(['/categorias', '/revisao', '/conciliacao', '/dados', '/ajuda'])
+    expect(subtabsOf('/inicio')).toBeNull()
+    expect(subtabsOf('/agenda')).toBeNull()
   })
 })
 

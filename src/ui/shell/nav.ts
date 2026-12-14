@@ -32,3 +32,33 @@ export function sectionOf(pathname: string): string | null {
   const p = pathname.replace(/\/+$/, '') || '/'
   return SECTIONS.find(([base]) => p === base || p.startsWith(base + '/'))?.[1] ?? null
 }
+
+const norm = (pathname: string) => pathname.replace(/\/+$/, '') || '/'
+
+/** Título e subtítulo de cada tela (`PM`/`pageHead` do app antigo). */
+const AJ = ['Ajustes', 'Categorias, revisão, conciliação, dados e ajuda']
+const GR = ['Gráficos', 'Evolução do ano e para onde o dinheiro vai']
+const PD = ['Pessoas e dívidas', 'Reembolsos, devedores e o empréstimo do seu pai']
+const META: Record<string, [string, string]> = {
+  '/inicio': ['Início', 'Resumo do período e o que precisa da sua atenção'],
+  '/lancamentos': ['Lançamentos', 'Tudo o que entrou e saiu. Clique em uma linha para editar'],
+  '/mes': ['Resumo do mês', 'Receitas, despesas por categoria e orçamento'],
+  '/agenda': ['Agenda', 'Vencimentos e recebimentos, com dias úteis e feriados'],
+  '/cartao': ['Cartão de crédito', 'Fatura do mês, parcelas e compras em andamento'],
+  '/painel': GR as [string, string], '/analise': GR as [string, string],
+  '/a-receber': PD as [string, string], '/emprestimo': PD as [string, string],
+  '/categorias': AJ as [string, string], '/revisao': AJ as [string, string], '/conciliacao': AJ as [string, string], '/dados': AJ as [string, string], '/ajuda': AJ as [string, string],
+  '/configuracoes': ['Configurações', 'Aparência, tela inicial, cartão e apps conectados'],
+}
+export const pageMeta = (pathname: string): [string, string] | null => META[norm(pathname)] ?? null
+
+/** Grupos de sub-abas (`GRP`/`subtabs` do app antigo). */
+const GROUPS: { label: string; href: string }[][] = [
+  [{ label: 'Visão do ano', href: '/painel' }, { label: 'Categorias mês a mês', href: '/analise' }],
+  [{ label: 'Reembolsos e devedores', href: '/a-receber' }, { label: 'Empréstimo do pai', href: '/emprestimo' }],
+  [{ label: 'Categorias', href: '/categorias' }, { label: 'Revisão de status', href: '/revisao' }, { label: 'Conciliação', href: '/conciliacao' }, { label: 'Dados e backup', href: '/dados' }, { label: 'Ajuda e atalhos', href: '/ajuda' }],
+]
+export const subtabsOf = (pathname: string) => {
+  const p = norm(pathname)
+  return GROUPS.find((g) => g.some((t) => t.href === p)) ?? null
+}

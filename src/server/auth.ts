@@ -6,11 +6,15 @@ import { HttpError } from './http'
 
 export const SESSION_COOKIE = 'fin_session'
 
-const hash = (token: string) => createHash('sha256').update(token).digest('hex')
+export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
+const hash = hashToken
+
+/** Valor novo de token (mostrado uma única vez a quem o criou). */
+export const newTokenValue = () => 'fin_' + randomBytes(24).toString('base64url')
 
 /** Cria um token para o app `name`. O valor só aparece aqui; o banco guarda o hash. */
 export function createToken(db: Db, name: string): string {
-  const token = 'fin_' + randomBytes(24).toString('base64url')
+  const token = newTokenValue()
   db.insert(apiTokens).values({ name, hash: hash(token), createdAt: Date.now() }).run()
   return token
 }

@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'react'
 import { hasFilters, NO_FILTERS, type CategoryRow, type TxFilters } from './hooks'
 
-type Props = { value: TxFilters; onChange: (f: TxFilters) => void; categories: CategoryRow[] }
+type Props = { value: TxFilters; onChange: (f: TxFilters) => void; categories: CategoryRow[]; onExport?: () => void }
 
 /** Barra de filtros da lista (tipo, status, categoria, texto, "não contados"). O texto só vai para a API depois de 250 ms parado. */
-export function Filters({ value, onChange, categories }: Props) {
+export function Filters({ value, onChange, categories, onExport }: Props) {
   const [text, setText] = useState(value.q)
   useEffect(() => setText(value.q), [value.q])
   useEffect(() => {
@@ -36,6 +36,7 @@ export function Filters({ value, onChange, categories }: Props) {
         <input type="checkbox" checked={value.hidden} onChange={(e) => onChange({ ...value, hidden: e.target.checked })} /> Mostrar não contados
       </label>
       {hasFilters(value) && <button className="lk" onClick={() => { setText(''); onChange(NO_FILTERS) }}>Limpar filtros</button>}
+      {onExport && <button className="b s" style={{ marginLeft: 'auto' }} onClick={onExport}>Exportar lista</button>}
     </div>
   )
 }

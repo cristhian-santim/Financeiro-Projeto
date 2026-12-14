@@ -94,3 +94,27 @@ describe('queryKeys', () => {
     expect(hashKey(queryKeys.transactions({ a: 1, b: 2 }))).toBe(hashKey(queryKeys.transactions({ b: 2, a: 1 })))
   })
 })
+
+describe('apiDownload', () => {
+  test('devolve o arquivo e o nome vindo de content-disposition', async () => {
+    const f = vi.fn(async (..._a: any[]) => new Response('{"a":1}', { status: 200, headers: { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="backup-financeiro-2026-12-14.json"' } }))
+    vi.stubGlobal('fetch', f)
+    const { apiDownload } = await import('@/ui/api')
+    const r = await apiDownload('/export/backup')
+    expect(f.mock.calls[0][0]).toBe('/api/v1/export/backup')
+    expect(r.filename).toBe('backup-financeiro-2026-12-14.json')
+    expect(await r.blob.text()).toBe('{"a":1}')
+  })
+  test('erro da API vira ApiError com a mensagem (ex.: 409 sem lançamentos)', async () => {
+    vi.stubGlobal('fetch', reply(409, { error: { code: 'empty', message: 'Ainda não há lançamentos para exportar.' } }))
+    const { apiDownload } = await import('@/ui/api')
+    const e = await rejected(apiDownload('/export/xlsx'))
+    expect(e).toBeInstanceOf(ConflictError)
+    expect(e.message).toBe('Ainda não há lançamentos para exportar.')
+  })
+  test('sem content-disposition usa o nome pedido como padrão', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('x', { status: 200 })))
+    const { apiDownload } = await import('@/ui/api')
+    expect((await apiDownload('/export/x', 'arquivo.bin')).filename).toBe('arquivo.bin')
+  })
+})

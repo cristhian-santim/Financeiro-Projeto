@@ -5,6 +5,8 @@ import { formatBRL } from '@/domain/money'
 import { inPeriod } from '@/ui/period/range'
 import { usePeriod } from '@/ui/period/PeriodProvider'
 import { localToday } from '@/ui/format'
+import { listWorkbook } from '@/ui/data/exportList'
+import { saveBlob } from '@/ui/data/DataScreen'
 import { Icon } from '@/ui/shell/Icon'
 import { useToast } from '@/ui/shell/Toast'
 import { BulkBar } from './BulkBar'
@@ -72,6 +74,15 @@ export function TransactionsScreen({ today = localToday(), initialQuery = '', op
     remove: () => { void actions.remove(sel); setSelected(new Set()) },
   }
 
+  const exportList = useCallback(async () => {
+    if (!items.length) return toast('Nenhum lançamento na lista para exportar.')
+    try {
+      saveBlob(new Blob([(await listWorkbook(items, today)) as BlobPart]), 'Lancamentos-filtrados.xlsx')
+    } catch {
+      toast('Não consegui gerar a planilha.')
+    }
+  }, [items, today, toast])
+
   const editing = dialog?.id ? items.find((t) => t.id === dialog.id) ?? dialog.snapshot : null
 
   return (
@@ -87,7 +98,7 @@ export function TransactionsScreen({ today = localToday(), initialQuery = '', op
         undoCreate={(r) => void actions.undoCreate(r)}
         onMore={(pre) => setDialog({ id: null, snapshot: null, prefill: pre })}
       />
-      <Filters value={filters} onChange={setFilters} categories={cats} />
+      <Filters value={filters} onChange={setFilters} categories={cats} onExport={exportList} />
 
       <div id="lst">
         <div className="sumline" data-testid="sumline" aria-busy={loadingMore || stale}>

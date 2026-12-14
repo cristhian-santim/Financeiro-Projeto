@@ -56,3 +56,25 @@ export async function apiFetch<T = unknown>(path: string, init: ApiInit = {}): P
   if (res.status === 401) throw new UnauthorizedError(message)
   throw new ApiError(res.status, code, message)
 }
+
+/** Baixa um arquivo da API (backup, Excel): devolve o conteúdo e o nome sugerido em `content-disposition`. */
+export async function apiDownload(path: string, fallbackName = 'arquivo'): Promise<{ blob: Blob; filename: string }> {
+  let res: Response
+  try {
+    res = await fetch(`/api/v1${path}`, { credentials: 'same-origin' })
+  } catch {
+    throw new ApiError(0, 'network', 'Sem conexão com o servidor.')
+  }
+  if (!res.ok) {
+    let code = 'http', message = `O servidor respondeu ${res.status}.`
+    try {
+      const j = await res.json()
+      if (j?.error?.message) { code = j.error.code ?? code; message = j.error.message }
+    } catch { /* corpo que não é JSON */ }
+    if (res.status === 409) throw new ConflictError(message, code)
+    if (res.status === 401) throw new UnauthorizedError(message)
+    throw new ApiError(res.status, code, message)
+  }
+  const m = res.headers.get('content-disposition')?.match(/filename="([^"]+)"/)
+  return { blob: await res.blob(), filename: m?.[1] ?? fallbackName }
+}

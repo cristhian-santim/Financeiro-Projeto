@@ -6,7 +6,8 @@ import { Icon, type IconKey } from './Icon'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { PeriodControls } from '@/ui/period/PeriodControls'
-import { sectionOf } from './nav'
+import { GlobalShortcuts } from './GlobalShortcuts'
+import { pageMeta, sectionOf, subtabsOf } from './nav'
 
 const BOTTOM: { key: string; label: string; icon: IconKey; href: string }[] = [
   { key: 'home', label: 'Início', icon: 'home', href: '/inicio' },
@@ -17,6 +18,8 @@ export function Shell({ children, badges }: { children: ReactNode; badges?: Reco
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const sec = sectionOf(pathname)
+  const meta = pageMeta(pathname)
+  const tabs = subtabsOf(pathname)
   return (
     <>
       <div id="shell">
@@ -24,9 +27,18 @@ export function Shell({ children, badges }: { children: ReactNode; badges?: Reco
         <div id="main">
           <Topbar onMenu={() => setOpen(true)}><PeriodControls /></Topbar>
           <div id="bkb" />
-          <main id="app">{children}</main>
+          <main id="app">
+            {meta && <div className="ph"><div><h2>{meta[0]}</h2><p>{meta[1]}</p></div></div>}
+            {tabs && (
+              <div className="stabs">
+                {tabs.map((t) => <Link key={t.href} href={t.href} className={t.href === pathname.replace(/\/+$/, '') ? 'on' : ''}>{t.label}</Link>)}
+              </div>
+            )}
+            {children}
+          </main>
         </div>
       </div>
+      <GlobalShortcuts />
       <div id="scrim" className={open ? 'open' : ''} onClick={() => setOpen(false)} />
       <nav id="bnav" aria-label="Atalhos">
         {BOTTOM.map((b) => (

@@ -31,8 +31,11 @@ function resolve(segments: string[]): { file: string; params: Record<string, str
 }
 
 /** Rotas que entregam cada chamada da interface aos route handlers REAIS (banco em memória), com um token válido. */
+const tokens = new WeakMap<Db, string>()
 export function realRoutes(db: Db): Route {
-  const token = createToken(db, 'interface')
+  // um token por banco: montar a tela de novo (reload) reaproveita a sessão
+  const token = tokens.get(db) ?? createToken(db, 'interface')
+  tokens.set(db, token)
   return async ({ path: p, query, body, ifMatch, method }) => {
     const hit = resolve(p.split('/').filter(Boolean))
     if (!hit) return undefined
