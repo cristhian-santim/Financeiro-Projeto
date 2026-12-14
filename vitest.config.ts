@@ -5,5 +5,5 @@ import path from 'node:path'
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
-  test: { include: ['tests/**/*.test.{ts,tsx}'], environment: 'node', testTimeout: 20000, hookTimeout: 20000 },
+  test: { include: ['tests/**/*.test.{ts,tsx}'], exclude: process.env.PARITY ? [] : ['tests/e2e/**', '**/node_modules/**'], environment: 'node', testTimeout: 20000, hookTimeout: 20000 },
 })

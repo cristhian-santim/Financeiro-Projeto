@@ -1,7 +1,7 @@
-import { test, expect } from 'vitest'
+import { describe, test, expect } from 'vitest'
 import fs from 'node:fs'
 import { createTestDb } from '@/server/db'
-import { importState } from '@/server/import/importState'
+import { importState, legacyMigrationsMissing } from '@/server/import/importState'
 import { exportLegacy } from '@/server/import/exportLegacy'
 import { fromLegacyState } from '@/domain/legacy'
 import { transactions } from '@/server/db/schema'
@@ -68,4 +68,14 @@ test('importação grava uma entrada no log', () => {
   const db = createTestDb()
   importState(db, original)
   expect(db.$client.prepare("select count(*) c from log where n = 'importação'").get()).toEqual({ c: 1 })
+})
+
+describe('backup de versão antiga do app (sem as migrações v2..v7 do app antigo)', () => {
+  test('é identificado, para o importador avisar que os números não vão bater com o app', () => {
+    expect(legacyMigrationsMissing({ tx: [], cats: [] })).toEqual(['v2', 'v3', 'v4', 'v5', 'v6', 'v7'])
+    expect(legacyMigrationsMissing({ tx: [], cats: [], meta: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1 } })).toEqual(['v7'])
+  })
+  test('um backup atual (exportado pelo app de hoje) não tem pendência', () => {
+    expect(legacyMigrationsMissing(JSON.parse(fs.readFileSync('tests/fixtures/synthetic-backup.json', 'utf8')))).toEqual([])
+  })
 })

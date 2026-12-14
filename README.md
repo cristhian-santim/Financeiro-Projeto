@@ -4,6 +4,7 @@ App pessoal de finanças: Next.js + SQLite + API REST na LAN. Desenho e plano em
 
 - `npm run dev` / `npm run build && npm start` (porta 3100, escuta em 0.0.0.0)
 - `npm test`
+- `npm run test:parity` — paridade com o app antigo sobre o SEU backup real (veja `docs/cutover.md`)
 - Dados reais ficam em `FINANCEIRO_DATA_DIR` (fora do git).
 
 ## Rodar na LAN
@@ -35,3 +36,7 @@ sqlite3 "$D/financeiro.db" 'PRAGMA integrity_check;'                           #
 ```
 
 Depois é só subir de novo. Os nomes dos backups usam hora UTC.
+
+## Virada (sair do HTML antigo)
+
+Passo a passo em `docs/cutover.md`: backup final → congelar o HTML → `npm run import` → `npm run test:parity` → tokens → launchd → HTML antigo somente leitura.

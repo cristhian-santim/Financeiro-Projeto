@@ -62,3 +62,12 @@ export function importState(db: Db, input: unknown): ImportReport {
   })
   return report
 }
+
+/**
+ * Migrações do app antigo (`mig2`..`mig7`) que o backup ainda não passou. O app antigo as aplica ao abrir e grava `meta.vN`;
+ * um backup exportado antes delas importa sem erro, mas os números só batem com o app depois de abri-lo e exportar de novo.
+ */
+export function legacyMigrationsMissing(state: Record<string, any>): string[] {
+  const meta: Record<string, unknown> = state.meta ?? {}
+  return ['v2', 'v3', 'v4', 'v5', 'v6', 'v7'].filter((k) => !meta[k])
+}

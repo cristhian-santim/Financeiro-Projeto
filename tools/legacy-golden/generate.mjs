@@ -90,7 +90,7 @@ const yms=[];years.forEach(y=>{for(let mm=0;mm<12;mm++)yms.push(y+'-'+p2(mm+1))}
 yms.forEach(ym=>{const y=+ym.slice(0,4),mm=+ym.slice(5)-1;
  out.receivables[ym]={planned:c(ws.reduce((s,w)=>s+rbPrev(w,ymi(ym)),0)),received:c(ws.reduce((s,w)=>s+rbRec(w,y,mm),0))};
  const p=payStat(ym);out.payStat[ym]={dp:c(p.dp),dg:c(p.dg),rp:c(p.rp),rg:c(p.rg),late:c(p.late),rlate:c(p.rlate)}});
-for(const y of years){Y=y;M=-1;const a=yt(),b0=S.open[y]||0;
+for(const y of years){Y=y;M=-1;const a=yt(),b0=openOf(y);
  out.balances[y]={atual:c(b0+a.reduce((s,t)=>s+(t.t==='R'?1:-1)*paidAmt(t),0)),previsto:c(b0+sm(a,'R')-sm(a,'D'))}}
 const nb=S.tx.length;fill();
 out.fill={added:S.tx.slice(nb).map(t=>({d:t.d,s:t.s,t:t.t,c:t.c,v:c(t.v),p:t.p,pe:t.pe,fp:t.fp,ps:t.ps||null})),x:Object.fromEntries(S.cards.map(p=>[p.id,p.x||'']))};
