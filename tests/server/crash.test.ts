@@ -22,7 +22,8 @@ function runAndKill(dataDir: string, minBatches: number): Promise<number> {
   })
 }
 
-test('SIGKILL no meio da gravação: o banco reabre íntegro e só tem lotes completos (3 lançamentos + 1 log)', async () => {
+// no Windows `kill('SIGKILL')` não reporta o sinal como no Unix: o teste de queda de energia roda só em macOS/Linux
+test.skipIf(process.platform === 'win32')('SIGKILL no meio da gravação: o banco reabre íntegro e só tem lotes completos (3 lançamentos + 1 log)', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fin-crash-'))
   try {
     for (const round of [1, 2, 3]) {
