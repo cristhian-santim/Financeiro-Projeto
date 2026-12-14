@@ -72,16 +72,21 @@ A tela "Entrar" pede um **token**. Para criar:
 4. Selecione essa linha com o mouse, aperte **Enter** para copiar, e **cole na página "Entrar"** (clique no campo e `Ctrl+V`).
 5. Guarde o token também num lugar seguro (gerenciador de senhas). **Não mande o token em grupo/e-mail.**
 
-Pronto, o app abre. Ele está vazio até você importar os dados (Passo 5).
+Pronto, o app abre. Ele está vazio até você importar os dados (Passo 5; na tela de Lançamentos também aparece um link para isso).
 
 ---
 
-## PASSO 5 — Trazer os dados do app antigo
+## PASSO 5 — Trazer os dados do app antigo (pelo próprio app)
 
-1. No app antigo (o arquivo `Meu-Financeiro.html`), vá na aba **Dados → backup** e salve o arquivo `.json` (por exemplo na Área de Trabalho).
-2. **Feche a janela preta** do app (para parar o servidor).
-3. **Arraste o arquivo `.json` para cima do `3-importar-backup`** (na pasta `windows`). Aparece a pergunta; aperte uma tecla e espere. Deve terminar mostrando uma lista com números (`transactions: ...`).
-4. Ligue o app de novo com **`1-iniciar`** (Passo 3).
+1. Receba o arquivo de backup **`.json`** de quem tem os dados (por pen drive, WhatsApp ou e-mail; **não** pelo GitHub) e salve, por exemplo, na Área de Trabalho. Quem tem o app antigo gera esse arquivo em **Dados → backup**.
+2. Com o app ligado e aberto no navegador, clique em **Dados** (menu da esquerda) e role até o cartão **"Importar backup (.json)"**.
+3. Clique em **Escolher arquivo** e selecione o `.json`.
+4. Aparece uma caixa dizendo quantos lançamentos o arquivo tem. Confira e clique em **Substituir tudo**.
+5. Pronto: aparece "Backup importado". Vá em **Lançamentos** para ver os dados.
+
+Isso **substitui** o que estiver no app (se estiver vazio, sem problema) e, antes, guarda uma cópia do banco atual na pasta de backups. Se der erro, a mensagem diz o motivo e nada é alterado.
+
+> O `3-importar-backup` (arrastar o arquivo) continua existindo para quem preferir, mas **o caminho pelo app é o mais fácil**.
 
 ---
 

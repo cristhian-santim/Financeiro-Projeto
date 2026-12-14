@@ -1,6 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import type { Db } from '@/server/db'
+import { dataDir, type Db } from '@/server/db'
+
+/** Pasta dos backups: `FINANCEIRO_BACKUP_DIR` ou `<pasta de dados>/backups`. */
+export const backupDir = (): string => process.env.FINANCEIRO_BACKUP_DIR ?? path.join(dataDir(), 'backups')
 
 const NAME = /^financeiro-\d{8}-\d{6}-\d{3}\.db$/
 const DAY = 24 * 3_600_000
