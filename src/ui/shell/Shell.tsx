@@ -1,0 +1,40 @@
+'use client'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState, type ReactNode } from 'react'
+import { Icon, type IconKey } from './Icon'
+import { Sidebar } from './Sidebar'
+import { Topbar } from './Topbar'
+import { sectionOf } from './nav'
+
+const BOTTOM: { key: string; label: string; icon: IconKey; href: string }[] = [
+  { key: 'home', label: 'Início', icon: 'home', href: '/inicio' },
+  { key: 'diario', label: 'Lançamentos', icon: 'list', href: '/lancamentos' },
+]
+
+export function Shell({ children, badges }: { children: ReactNode; badges?: Record<string, number> }) {
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const sec = sectionOf(pathname)
+  return (
+    <>
+      <div id="shell">
+        <Sidebar pathname={pathname} badges={badges} open={open} onNavigate={() => setOpen(false)} />
+        <div id="main">
+          <Topbar onMenu={() => setOpen(true)} />
+          <div id="bkb" />
+          <main id="app">{children}</main>
+        </div>
+      </div>
+      <div id="scrim" className={open ? 'open' : ''} onClick={() => setOpen(false)} />
+      <nav id="bnav" aria-label="Atalhos">
+        {BOTTOM.map((b) => (
+          <Link key={b.key} href={b.href} className={sec === b.key ? 'on' : ''}><Icon name={b.icon} />{b.label}</Link>
+        ))}
+        <Link href="/lancamentos?novo=D" className="plus" aria-label="Novo lançamento"><Icon name="plus" /></Link>
+        <Link href="/agenda" className={sec === 'agenda' ? 'on' : ''}><Icon name="clock" />Agenda</Link>
+        <button onClick={() => setOpen(true)}><Icon name="menu" />Menu</button>
+      </nav>
+    </>
+  )
+}

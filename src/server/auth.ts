@@ -31,7 +31,11 @@ function tokenFrom(req: Request): string | null {
 
 /** Quem está chamando: Bearer (apps) ou cookie de sessão da interface. Nulo se ausente, errado ou revogado. */
 export function authenticate(req: Request, db: Db = getDb()): { app: string } | null {
-  const token = tokenFrom(req)
+  return authenticateToken(tokenFrom(req), db)
+}
+
+/** Mesma checagem para um token já extraído (usada pelo login da interface). */
+export function authenticateToken(token: string | null | undefined, db: Db = getDb()): { app: string } | null {
   if (!token) return null
   const row = db.select().from(apiTokens).where(and(eq(apiTokens.hash, hash(token)), isNull(apiTokens.revokedAt))).get()
   return row ? { app: row.name } : null
