@@ -1,88 +1,121 @@
-# Rodar no Windows
+# Meu Financeiro no Windows — passo a passo
 
-O app é Node + SQLite e roda igual no Windows, macOS e Linux. O que muda é só como você sobe o servidor e onde ficam os dados.
+Siga **na ordem**. Cada passo diz o que você deve ver quando deu certo. Se algo diferente aparecer, tire um **print da janela inteira** e mande para quem está ajudando (veja "Deu erro" no fim).
 
-## Pré-requisitos
+> Tempo total na primeira vez: uns 15 minutos. Nas próximas, é só dar dois cliques no `1-iniciar`.
 
-- **Node.js 22 ou mais novo** (o projeto foi desenvolvido no Node 26; use a mesma versão principal, se der) e **Git**.
-- O banco usa `better-sqlite3`, que traz binário pronto para o Windows nas versões atuais do Node. Se o `npm install` pedir compilação, instale as "Ferramentas de Build do Visual Studio" (carga de trabalho "Desenvolvimento para desktop com C++") e rode de novo.
+---
 
-## Primeira vez
+## PASSO 1 — Instalar o Node.js e o Git (só uma vez)
 
-PowerShell, na pasta do projeto:
+Os dois são programas gratuitos. A forma mais fácil:
+
+1. Aperte a tecla **Windows**, digite **PowerShell** e clique em **Windows PowerShell** (não precisa ser administrador).
+2. Cole **uma linha de cada vez** e aperte Enter (se perguntar "Y/N" ou "aceita os termos", responda `Y`):
+
+   ```powershell
+   winget install OpenJS.NodeJS.LTS
+   ```
+   ```powershell
+   winget install Git.Git
+   ```
+
+3. **Feche o PowerShell e abra de novo** (isso é obrigatório, senão ele não "enxerga" o que acabou de instalar).
+4. Confira. Cole e Enter:
+
+   ```powershell
+   node -v
+   ```
+
+   Deve aparecer um número como `v22.x.x` ou `v24.x.x`. **Se aparecer erro ("não é reconhecido")**, reinicie o computador e tente de novo.
+
+> Se o `winget` não existir no seu Windows, baixe o instalador **"LTS"** em nodejs.org e o do Git em git-scm.com, e instale clicando em "Next" até o fim.
+
+---
+
+## PASSO 2 — Baixar o app (só uma vez)
+
+No PowerShell (novo, aberto depois do Passo 1). Isto cria a pasta `Financeiro-Projeto` dentro de **Documentos**:
 
 ```powershell
+cd $HOME\Documents
 git clone https://github.com/cristhian-santim/Financeiro-Projeto.git
-cd Financeiro-Projeto
-npm install
-npm run build
 ```
 
-## Onde ficam os dados (importante)
+Deve terminar sem erro, e a pasta aparece em **Documentos → Financeiro-Projeto**.
 
-O padrão é `Documentos\meu-financeiro-dados`. No Windows, **Documentos costuma ser sincronizado pelo OneDrive**, que corrompe um banco SQLite em uso (ele mexe nos arquivos `-wal` e `-shm`). Escolha uma pasta fora do OneDrive, por exemplo `C:\meu-financeiro-dados`:
+> Para pegar atualizações depois: `cd $HOME\Documents\Financeiro-Projeto` e `git pull`.
 
-```powershell
-setx FINANCEIRO_DATA_DIR "C:\meu-financeiro-dados"     # vale para novos terminais; abra um novo PowerShell depois
-# só neste terminal:  $env:FINANCEIRO_DATA_DIR = "C:\meu-financeiro-dados"
-```
+---
 
-Não coloque a pasta de dados dentro do repositório nem em pasta sincronizada. Os backups diários ficam em `backups\` dentro dela; leve-os de vez em quando para outro disco ou nuvem.
+## PASSO 3 — Ligar o app
 
-## Subir o servidor
+1. Abra a pasta **Documentos → Financeiro-Projeto → windows**.
+2. Dê **dois cliques em `1-iniciar`** (o arquivo com ícone de engrenagem, `1-iniciar.bat`).
+   - Se o Windows disser **"O Windows protegeu o computador"**: clique em **Mais informações → Executar assim mesmo**.
+3. Abre uma janela preta. Ela vai mostrar `[1/3]`, `[2/3]`, `[3/3]`. **A primeira vez demora vários minutos** (o `[1/3]` fica um tempo parecendo parado: é normal, espere).
+4. Quando aparecer **`Ready`** (ou `Local: http://localhost:3100`), o navegador abre sozinho numa página **"Entrar"**.
 
-```powershell
-npm run serve        # faz o build se faltar e sobe em http://localhost:3100 (escuta em 0.0.0.0)
-```
+⚠️ **Não feche a janela preta.** Ela É o app: fechou, o app para. (Pode minimizar.)
 
-Para outros aparelhos da casa acessarem (celular, outro PC), libere a porta no Firewall do Windows, uma vez, num PowerShell **como administrador**:
+Os dados ficam em `C:\meu-financeiro-dados` (de propósito **fora** de Documentos: o OneDrive estraga o banco de dados se ele ficar numa pasta sincronizada).
 
-```powershell
-New-NetFirewallRule -DisplayName "Meu Financeiro" -Direction Inbound -Protocol TCP -LocalPort 3100 -Action Allow -Profile Private
-```
+---
 
-(`-Profile Private`: só em redes marcadas como "Particular".) O endereço é `http://<IP-do-PC>:3100` (`ipconfig` mostra o IPv4).
+## PASSO 4 — Criar a senha (token) para entrar
 
-## Token e dados
+A tela "Entrar" pede um **token**. Para criar:
 
-```powershell
-npm run token:create -- navegador               # imprime o token uma vez; cole em http://localhost:3100/entrar
-npm run import -- C:\caminho\backup.json        # importa o backup do app antigo (Dados → backup)
-npm run backup                                  # backup na hora
-```
+1. Na pasta `windows`, dê dois cliques em **`2-criar-token`**.
+2. Aperte **Enter** (usa o nome "navegador").
+3. Aparece uma linha começando com **`fin_`**, assim: `fin_AbC123...`. **Ela só aparece uma vez.**
+4. Selecione essa linha com o mouse, aperte **Enter** para copiar, e **cole na página "Entrar"** (clique no campo e `Ctrl+V`).
+5. Guarde o token também num lugar seguro (gerenciador de senhas). **Não mande o token em grupo/e-mail.**
 
-## Subir sozinho ao entrar no Windows
+Pronto, o app abre. Ele está vazio até você importar os dados (Passo 5).
 
-Agendador de Tarefas (PowerShell como o seu usuário; ajuste o caminho):
+---
 
-```powershell
-$dir = "C:\caminho\Financeiro-Projeto"
-$acao = New-ScheduledTaskAction -Execute "npm.cmd" -Argument "run serve" -WorkingDirectory $dir
-$gatilho = New-ScheduledTaskTrigger -AtLogOn
-Register-ScheduledTask -TaskName "Meu Financeiro" -Action $acao -Trigger $gatilho -Description "Servidor do Meu Financeiro (porta 3100)"
-```
+## PASSO 5 — Trazer os dados do app antigo
 
-Para parar: `Stop-ScheduledTask "Meu Financeiro"`; para remover: `Unregister-ScheduledTask "Meu Financeiro"`. O `FINANCEIRO_DATA_DIR` definido com `setx` vale para a tarefa.
+1. No app antigo (o arquivo `Meu-Financeiro.html`), vá na aba **Dados → backup** e salve o arquivo `.json` (por exemplo na Área de Trabalho).
+2. **Feche a janela preta** do app (para parar o servidor).
+3. **Arraste o arquivo `.json` para cima do `3-importar-backup`** (na pasta `windows`). Aparece a pergunta; aperte uma tecla e espere. Deve terminar mostrando uma lista com números (`transactions: ...`).
+4. Ligue o app de novo com **`1-iniciar`** (Passo 3).
 
-## Restaurar um backup
+---
 
-Com o servidor parado:
+## Usar no dia a dia
 
-```powershell
-$D = "C:\meu-financeiro-dados"
-Rename-Item "$D\financeiro.db" "financeiro.db.antes-da-restauracao"
-Remove-Item "$D\financeiro.db-wal","$D\financeiro.db-shm" -ErrorAction SilentlyContinue
-Copy-Item "$D\backups\financeiro-AAAAMMDD-HHMMSS-mmm.db" "$D\financeiro.db"
-```
+- Ligar: dois cliques em **`1-iniciar`**. Abrir no navegador: **http://localhost:3100**.
+- Desligar: feche a janela preta.
+- Os backups automáticos ficam em `C:\meu-financeiro-dados\backups`. De vez em quando copie essa pasta para um pen drive ou nuvem.
 
-## Testes
+## Usar de outros aparelhos (celular, outro PC) — opcional
 
-`npm test` roda no Windows. Dois testes são pulados lá: o que confere o zip com o comando `unzip` (o Windows não traz) e o de queda de energia com `SIGKILL`. `npm run test:parity` usa `cross-env`, então a variável funciona no PowerShell; defina o caminho do backup assim:
+1. Botão **direito** em **`4-liberar-rede`** → **Executar como administrador** (só uma vez).
+2. Descubra o IP do PC: PowerShell → `ipconfig` → linha **Endereço IPv4** (algo como `192.168.0.15`).
+3. No outro aparelho (na mesma rede Wi-Fi), abra `http://192.168.0.15:3100` (com o seu IP).
 
-```powershell
-$env:FINANCEIRO_REAL_BACKUP = "C:\caminho\backup-final.json"; npm run test:parity
-```
+> Cada computador tem o **seu próprio banco**. Para duas pessoas verem os mesmos dados, **um** computador fica ligado com o app e o outro acessa pelo navegador (como acima). Não compartilhe o arquivo do banco por OneDrive/rede.
 
-## Duas pessoas, dois computadores
+---
 
-Cada computador tem o **seu próprio banco** (é um arquivo local). Para compartilhar a mesma base, um dos dois roda o servidor e o outro acessa pelo navegador em `http://<IP-do-PC>:3100`, ou um app usa a API com um token (`docs/` e README). Não compartilhe o arquivo `.db` por pasta de rede nem por OneDrive.
+## Deu erro
+
+| O que apareceu | O que fazer |
+|---|---|
+| `node` / `npm` "não é reconhecido" | Você não fechou e reabriu o PowerShell/janela depois do Passo 1. Feche tudo e abra de novo; se persistir, reinicie o PC. |
+| Erro vermelho com `gyp`, `python`, `Visual Studio`, `node-gyp` durante o `[1/3]` | O banco precisou ser compilado. Instale as ferramentas: PowerShell → `winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` (demora e é grande) e rode `1-iniciar` de novo. **Mande o print antes**: talvez outra versão do Node resolva mais rápido. |
+| `EADDRINUSE` ou "porta 3100 em uso" | O app já está ligado em outra janela. Feche a outra e tente de novo. |
+| Navegador abre mas diz "não foi possível conectar" | Esperou menos que o necessário: espere aparecer `Ready` na janela preta e recarregue a página (F5). |
+| "Token inválido" na tela Entrar | Copie de novo a linha inteira que começa com `fin_` (sem espaços). Se perdeu o token, rode `2-criar-token` de novo com **outro nome** (ex.: `navegador2`). |
+| Qualquer outra coisa | Print da janela preta **inteira** (use `Win+Shift+S`) e mande. |
+
+## Para quem for ajudar (referência)
+
+- Comandos equivalentes no PowerShell, na pasta do projeto: `npm install`, `npm run build`, `npm run serve`, `npm run token:create -- <nome>`, `npm run import -- <arquivo.json>`, `npm run backup`.
+- Variável de dados: `FINANCEIRO_DATA_DIR` (os `.bat` usam `C:\meu-financeiro-dados` se ela não estiver definida).
+- Testes: `npm test` (2 testes só-Unix são pulados no Windows). Paridade: `$env:FINANCEIRO_REAL_BACKUP="C:\...\backup.json"; npm run test:parity`.
+- Subir ao entrar no Windows: Agendador de Tarefas com ação `windows\1-iniciar.bat`, gatilho "Ao fazer logon".
+- Restaurar backup (app parado): renomear `financeiro.db`, apagar `financeiro.db-wal` e `-shm`, copiar `backups\financeiro-AAAAMMDD-HHMMSS-mmm.db` para `financeiro.db`.
