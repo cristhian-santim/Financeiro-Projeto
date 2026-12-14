@@ -26,7 +26,7 @@ export const daysSince = (last: number | undefined, now: number): number | null 
 /** Há aviso de backup? `bkd` 0 desliga o lembrete (`bkdue` do app antigo). */
 export const backupDue = (days: number | null, bkd: number): boolean => bkd > 0 && (days === null || days >= bkd)
 
-type Pending = { name: string; state: Record<string, unknown>; tx: number; cats: number }
+type Pending = { name: string; state?: Record<string, unknown>; html?: string; tx?: number; cats?: number }
 type ImportResult = { report: Record<string, number>; backup: string; warnings: string[] }
 
 /** Dados e backup (`pDados`): Excel e backup .json baixados do servidor, com o último backup registrado em `meta.lastBackup`. */
@@ -66,6 +66,12 @@ export function DataScreen({ now = Date.now, save = saveBlob }: { today?: string
     setPending(null)
     setFileError(null)
     if (!f) return
+    if (/\.html?$/i.test(f.name)) {
+      // o Meu-Financeiro.html do app antigo: os dados estão dentro dele; o servidor extrai
+      const html = await f.text()
+      if (!html.includes('id="seed"')) return setFileError('Esse HTML não parece ser o Meu Financeiro antigo (não achei os dados embutidos). Escolha o arquivo Meu-Financeiro.html original ou um backup .json.')
+      return setPending({ name: f.name, html })
+    }
     let state: unknown
     try {
       state = JSON.parse(await f.text())
@@ -86,7 +92,7 @@ export function DataScreen({ now = Date.now, save = saveBlob }: { today?: string
     if (!pending) return
     setImporting(true)
     try {
-      const r = await apiFetch<ImportResult>('/import', { method: 'POST', body: { replaceAll: true, state: pending.state } })
+      const r = await apiFetch<ImportResult>('/import', { method: 'POST', body: pending.html !== undefined ? { replaceAll: true, html: pending.html } : { replaceAll: true, state: pending.state } })
       setDone(r)
       toast(`Backup importado: ${r.report.transactions ?? 0} lançamentos.`)
       cancel()
@@ -118,14 +124,16 @@ export function DataScreen({ now = Date.now, save = saveBlob }: { today?: string
         <button className="b" disabled={busy !== null} onClick={() => run('json')}>Baixar backup (.json)</button>
       </div>
       <div className="card">
-        <h3>Importar backup (.json)</h3>
-        <p className="mut sm">Traz os dados de um backup do app antigo (Dados → backup) ou de outro computador. <b>Substitui todos os dados atuais.</b> Antes de substituir, o app guarda uma cópia do banco atual na pasta de backups.</p>
+        <h3>Importar backup (.json) ou o app antigo (.html)</h3>
+        <p className="mut sm">Traz os dados de um backup do app antigo (Dados → backup), de outro computador, ou direto do arquivo <b>Meu-Financeiro.html</b> (os dados estão dentro dele). <b>Substitui todos os dados atuais.</b> Antes de substituir, o app guarda uma cópia do banco atual na pasta de backups.</p>
         <label className="sm" htmlFor="import-file">Arquivo de backup (.json)</label>
-        <input id="import-file" ref={picker} type="file" accept=".json,application/json" disabled={importing} onChange={(e) => void pick(e.target.files?.[0])} />
+        <input id="import-file" ref={picker} type="file" accept=".json,.html,.htm,application/json,text/html" disabled={importing} onChange={(e) => void pick(e.target.files?.[0])} />
         {fileError && <p className="note" role="alert">{fileError}</p>}
         {pending && (
           <div className="note" role="group" aria-label="Confirmar importação">
-            <p><b>{pending.name}</b>: {pending.tx} lançamentos e {pending.cats} categorias.</p>
+            {pending.html !== undefined
+              ? <p><b>{pending.name}</b>: é o app antigo. Vou extrair os dados que estão dentro dele (lançamentos, cartões, agenda…).</p>
+              : <p><b>{pending.name}</b>: {pending.tx} lançamentos e {pending.cats} categorias.</p>}
             <p>Isso substitui todos os dados atuais por esses. Uma cópia do banco de agora é guardada antes.</p>
             <button className="b" disabled={importing} onClick={() => void replace()}>Substituir tudo</button>{' '}
             <button className="b g" disabled={importing} onClick={cancel}>Cancelar</button>
