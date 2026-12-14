@@ -92,6 +92,8 @@ yms.forEach(ym=>{const y=+ym.slice(0,4),mm=+ym.slice(5)-1;
  const p=payStat(ym);out.payStat[ym]={dp:c(p.dp),dg:c(p.dg),rp:c(p.rp),rg:c(p.rg),late:c(p.late),rlate:c(p.rlate)}});
 for(const y of years){Y=y;M=-1;const a=yt(),b0=S.open[y]||0;
  out.balances[y]={atual:c(b0+a.reduce((s,t)=>s+(t.t==='R'?1:-1)*paidAmt(t),0)),previsto:c(b0+sm(a,'R')-sm(a,'D'))}}
+const nb=S.tx.length;fill();
+out.fill={added:S.tx.slice(nb).map(t=>({d:t.d,s:t.s,t:t.t,c:t.c,v:c(t.v),p:t.p,pe:t.pe,fp:t.fp,ps:t.ps||null})),x:Object.fromEntries(S.cards.map(p=>[p.id,p.x||'']))};
 Y=sY;M=sM;NET=sN;PF=sP;
 return JSON.stringify(out)})()`,
   ctx,

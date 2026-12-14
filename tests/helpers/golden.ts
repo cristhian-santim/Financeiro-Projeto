@@ -14,6 +14,7 @@ export type Golden = {
   receivables: Record<string, { planned: number; received: number }>
   payStat: Record<string, { dp: number; dg: number; rp: number; rg: number; late: number; rlate: number }>
   balances: Record<string, { atual: number; previsto: number }>
+  fill: { added: { d: string; s: string; t: string; c: string; v: number; p: string; pe: string; fp: string; ps: string | null }[]; x: Record<string, string> }
   state: unknown
 }
 

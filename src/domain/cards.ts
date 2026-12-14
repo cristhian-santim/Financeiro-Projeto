@@ -17,3 +17,51 @@ export function chargesAt(cards: Card[], i: number): { p: Card; k: number }[] {
     })
     .map((p) => ({ p: { ...p, v: cardValueAt(p, i) }, k: i - ymi(p.d) + 1 }))
 }
+
+import { daysInMonth, effectiveDate, nominalDate, ymf } from './dates'
+import type { AgendaState, Tx } from './types'
+
+/** Último mês (índice) até onde as cobranças do cartão são lançadas: parcelado até a última parcela; mensal até 12 meses à frente ou o fim (`e`). */
+export function cardTarget(p: Card, nowIndex: number): number {
+  const st = ymi(p.d)
+  const lim = nowIndex + 12
+  return p.m ? Math.min(lim, p.e ? ymi(p.e) : lim) : st + p.n - 1
+}
+
+/** Data da cobrança `o` meses depois da primeira (dia limitado ao último do mês). */
+export function installmentDate(p: Card, o: number): string {
+  const [y, m, d] = p.d.split('-').map(Number)
+  const t = y * 12 + m - 1 + o
+  const yy = Math.floor(t / 12), mm = t % 12
+  return `${yy}-${String(mm + 1).padStart(2, '0')}-${String(Math.min(d, daysInMonth(yy, mm + 1))).padStart(2, '0')}`
+}
+
+/** A cobrança em `d` ainda não venceu? Com agenda, vale a data efetiva do vencimento da fatura. */
+export const chargeIsFuture = (d: string, ag: AgendaState | null, today: string): boolean =>
+  ag ? effectiveDate(nominalDate(d.slice(0, 7), ag.par.due), 'next', ag.hol) > today : d > today
+
+/**
+ * Porta do `fill()` do app antigo: para cada cartão, lança as cobranças que faltam (depois do marcador `x`)
+ * até o mês-alvo. Devolve os lançamentos novos e o novo marcador `x` de cada cartão (sem alterar a entrada).
+ */
+export function materializeCharges(cards: Card[], ag: AgendaState | null, today: string, newId: () => string): { added: Tx[]; x: Record<string, string> } {
+  const nowIndex = ymi(today.slice(0, 7))
+  const added: Tx[] = []
+  const x: Record<string, string> = Object.fromEntries(cards.map((p) => [p.id, p.x ?? '']))
+  for (const p of cards) {
+    const st = ymi(p.d)
+    const from = Math.max(st, p.x ? ymi(p.x) + 1 : st)
+    const t = cardTarget(p, nowIndex)
+    if (t < from) continue
+    for (let i = from; i <= t; i++) {
+      const o = i - st
+      const d = installmentDate(p, o)
+      added.push({
+        id: newId(), d, s: p.m || p.n === 1 ? p.s : `${p.s} (${o + 1}/${p.n})`, t: 'D', c: p.c, v: cardValueAt(p, i),
+        p: p.id, pe: p.pe || 'Casa', fp: 'crédito', ...(chargeIsFuture(d, ag, today) ? { ps: 'pend' as const } : {}),
+      })
+    }
+    x[p.id] = ymf(t)
+  }
+  return { added, x }
+}

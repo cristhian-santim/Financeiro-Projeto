@@ -40,6 +40,7 @@ export type Card = {
   m?: boolean
   e?: string
   x?: string
+  pe?: string
   vh?: { m: string; v: Cents }[]
 }
 

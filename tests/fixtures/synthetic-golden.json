@@ -2804,5 +2804,498 @@
    "atual": 5423971,
    "previsto": 5180693
   }
+ },
+ "fill": {
+  "added": [
+   {
+    "d": "2026-03-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-04-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-05-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-06-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-07-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-08-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-09-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-10-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-11-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-12-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-01-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-02-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-03-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-04-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-05-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-06-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-07-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-08-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-09-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-10-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-11-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-12-10",
+    "s": "Netflix",
+    "t": "D",
+    "c": "Assinaturas",
+    "v": 5590,
+    "p": "c1",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2026-01-15",
+    "s": "Geladeira (1/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-02-15",
+    "s": "Geladeira (2/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-03-15",
+    "s": "Geladeira (3/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-04-15",
+    "s": "Geladeira (4/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-05-15",
+    "s": "Geladeira (5/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-06-15",
+    "s": "Geladeira (6/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-07-15",
+    "s": "Geladeira (7/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-08-15",
+    "s": "Geladeira (8/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-09-15",
+    "s": "Geladeira (9/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-10-15",
+    "s": "Geladeira (10/10)",
+    "t": "D",
+    "c": "Cartão",
+    "v": 33333,
+    "p": "c2",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-02-10",
+    "s": "Glauco (1/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-03-10",
+    "s": "Glauco (2/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-04-10",
+    "s": "Glauco (3/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-05-10",
+    "s": "Glauco (4/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-06-10",
+    "s": "Glauco (5/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-07-10",
+    "s": "Glauco (6/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-08-10",
+    "s": "Glauco (7/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-09-10",
+    "s": "Glauco (8/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-10-10",
+    "s": "Glauco (9/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-11-10",
+    "s": "Glauco (10/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": null
+   },
+   {
+    "d": "2026-12-10",
+    "s": "Glauco (11/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   },
+   {
+    "d": "2027-01-10",
+    "s": "Glauco (12/12)",
+    "t": "D",
+    "c": "Empréstimo",
+    "v": 25000,
+    "p": "c3",
+    "pe": "Casa",
+    "fp": "crédito",
+    "ps": "pend"
+   }
+  ],
+  "x": {
+   "c1": "2027-12",
+   "c2": "2026-10",
+   "c3": "2027-01"
+  }
  }
 }
