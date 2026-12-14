@@ -14,6 +14,7 @@ import { HOME_ROUTES, homeRoute } from '@/ui/data/homeRoutes'
 import { FIXTURE, TODAY } from '../helpers/api'
 import { installMockApi } from '../helpers/mockApi'
 import { realRoutes } from '../helpers/realApi'
+import { fakeLegacyHtml } from '../helpers/legacyHtml'
 
 const DAY = 864e5
 const NOW = Date.parse(`${TODAY}T12:00:00Z`)
@@ -276,5 +277,26 @@ describe('Dados: importar backup', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Substituir tudo' }))
     expect(await screen.findByText(/valor inválido/i)).toBeTruthy()
     expect(count()).toBe(FIXTURE.tx.length)
+  })
+
+  test('o próprio Meu-Financeiro.html do app antigo: extrai os dados de dentro e substitui depois de confirmar', async () => {
+    mount(<DataScreen today={TODAY} now={() => NOW} save={vi.fn()} />)
+    await screen.findByTestId('last-backup')
+    const seed = { cats: [{ n: 'Mercado', t: 'D', c: '#111', g: 'Mercado' }], tx: [{ id: 'h1', d: '2026-01-05', s: 'Pão', t: 'D', c: 'Mercado', v: 10.5, pe: 'Casa', fp: '' }], bud: {}, cards: [], dev: [], open: {}, ref: {} }
+    choose(file(fakeLegacyHtml(seed), 'Meu-Financeiro.html'))
+    const box = await screen.findByRole('group', { name: 'Confirmar importação' })
+    expect(within(box).getByText(/app antigo/i)).toBeTruthy()
+    expect(count()).toBe(FIXTURE.tx.length)
+    fireEvent.click(within(box).getByRole('button', { name: 'Substituir tudo' }))
+    await waitFor(() => expect(count()).toBe(1))
+    expect(await screen.findByText(/Backup importado/)).toBeTruthy()
+  })
+  test('HTML que não é o app antigo: avisa antes de enviar', async () => {
+    const { api } = mount(<DataScreen today={TODAY} now={() => NOW} save={vi.fn()} />)
+    await screen.findByTestId('last-backup')
+    choose(file('<html><body>oi</body></html>', 'outro.html'))
+    expect(await screen.findByText(/não parece ser o Meu Financeiro antigo/i)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Substituir tudo' })).toBeNull()
+    expect(writes(api)).toHaveLength(0)
   })
 })
