@@ -23,7 +23,7 @@ add('2026-03-15', 'Aluguel', 'D', 'Moradia', 1500, { ps: 'part', pv: 600.55 })
 add('2026-04-15', 'Aluguel', 'D', 'Moradia', 1500, { ps: 'pend' })
 add('2026-05-15', 'Aluguel cancelado', 'D', 'Moradia', 1500, { ps: 'cancel' })
 add('2026-12-30', 'Seguro', 'D', 'Outros', 33.33, { ps: 'pend' })
-add('2026-06-02', 'Detalhe da compra', 'D', 'Outros', 99.99, { h: true })
+add('2026-06-02', 'Detalhe da compra', 'D', 'Outros', 99.99, { h: 1 })
 add('2026-07-02', 'Assinatura', 'D', 'Assinaturas', 55.9, { p: 'c1' })
 
 const state = {
@@ -43,6 +43,7 @@ const state = {
   ref: { '2026-01': [100, 200] },
   meta: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1 },
   cfg: {},
+  log: [],
   loan: {
     rate: 0.5,
     aportes: [

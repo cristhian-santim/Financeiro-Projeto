@@ -1,41 +1,47 @@
-import { toCents } from './money'
+import { fromCents, toCents } from './money'
 import type { State } from './types'
 
 type Raw = Record<string, any>
-const money = (o: Raw | undefined, ...keys: string[]) => {
-  if (!o) return o
-  for (const k of keys) if (o[k] != null) o[k] = toCents(o[k])
-  return o
+
+const money = (o: Raw | undefined, f: (x: number) => number, ...keys: string[]) => {
+  if (o) for (const k of keys) if (o[k] != null) o[k] = f(o[k])
 }
-const moneyMap = (m: Raw | undefined) => {
-  if (m) for (const k of Object.keys(m)) m[k] = toCents(m[k])
-  return m
+const moneyMap = (m: Raw | undefined, f: (x: number) => number) => {
+  if (m) for (const k of Object.keys(m)) m[k] = f(m[k])
 }
 
-/**
- * Converte o estado do app antigo (reais, ponto flutuante) para o do domínio (centavos).
- * Campos sem significado monetário confirmado (`ref`, `ms`, `meta`, `cfg`) passam como estão.
- */
+/** Aplica `f` a todo campo monetário do estado (no lugar). `ref`, `ms`, `meta` e `cfg` não são tocados. */
+function mapMoney(s: Raw, f: (x: number) => number): Raw {
+  s.tx.forEach((t: Raw) => money(t, f, 'v', 'pv'))
+  s.cards.forEach((c: Raw) => {
+    money(c, f, 'v')
+    c.vh?.forEach((x: Raw) => money(x, f, 'v'))
+  })
+  s.dev.forEach((d: Raw) => money(d, f, 'v'))
+  s.rb.forEach((r: Raw) => money(r, f, 'v'))
+  Object.values<Raw>(s.bud).forEach((m) => moneyMap(m, f))
+  moneyMap(s.open, f)
+  if (s.loan) {
+    s.loan.aportes.forEach((x: Raw) => money(x, f, 'v'))
+    s.loan.pag.forEach((x: Raw) => money(x, f, 'v'))
+  }
+  if (s.ag) {
+    s.ag.items.forEach((i: Raw) => money(i, f, 'v'))
+    moneyMap(s.ag.v, f)
+    Object.values<Raw>(s.ag.st).forEach((x) => money(x, f, 'v'))
+  }
+  return s
+}
+
+const DEFAULTS = { open: {}, ms: {}, ref: {}, meta: {}, cfg: {}, bud: {}, cards: [], dev: [], rb: [], log: [], loan: null, ag: null }
+
+/** Estado do app antigo (reais, ponto flutuante) → domínio (centavos). */
 export function fromLegacyState(raw: unknown): State {
   const s: Raw = JSON.parse(JSON.stringify(raw))
-  const out: Raw = { open: {}, ms: {}, ref: {}, meta: {}, cfg: {}, bud: {}, cards: [], dev: [], rb: [], log: [], loan: null, ag: null, ...s }
-  out.tx.forEach((t: Raw) => money(t, 'v', 'pv'))
-  out.cards.forEach((c: Raw) => {
-    money(c, 'v')
-    c.vh?.forEach((x: Raw) => money(x, 'v'))
-  })
-  out.dev.forEach((d: Raw) => money(d, 'v'))
-  out.rb.forEach((r: Raw) => money(r, 'v'))
-  Object.values<Raw>(out.bud).forEach(moneyMap)
-  moneyMap(out.open)
-  if (out.loan) {
-    out.loan.aportes.forEach((x: Raw) => money(x, 'v'))
-    out.loan.pag.forEach((x: Raw) => money(x, 'v'))
-  }
-  if (out.ag) {
-    out.ag.items.forEach((i: Raw) => money(i, 'v'))
-    moneyMap(out.ag.v)
-    Object.values<Raw>(out.ag.st).forEach((x) => money(x, 'v'))
-  }
-  return out as State
+  return mapMoney({ ...DEFAULTS, ...s }, toCents) as State
+}
+
+/** Domínio (centavos) → formato do app antigo (reais), o mesmo do backup em JSON. */
+export function toLegacyState(state: State): Record<string, any> {
+  return mapMoney(JSON.parse(JSON.stringify(state)), fromCents)
 }
