@@ -10,7 +10,7 @@ import { withWrite, type WriteTx } from './withWrite'
 export type TxOut = Tx & { rev: number }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
-const STR_FIELDS = ['s', 'pe', 'fp', 'it', 'hc', 'dv', 'nt', 'rw', 'ag', 'p'] as const
+const STR_FIELDS = ['s', 'pe', 'fp', 'it', 'hc', 'dv', 'nt', 'rw', 'ag', 'p', 'pd'] as const
 const KNOWN = new Set<string>(['id', 'd', 't', 'c', 'v', 'pv', 'h', 'sd', 'ps', ...STR_FIELDS])
 const bad = (message: string) => new HttpError(400, 'validation', message)
 

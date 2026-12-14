@@ -5,7 +5,7 @@ export type Spec = { cols: string[]; bools?: string[]; json?: string[]; keepNull
 
 export const SPECS = {
   categories: { cols: ['n', 't', 'g', 'c'] },
-  transactions: { cols: ['id', 'd', 's', 't', 'c', 'v', 'pe', 'fp', 'it', 'hc', 'dv', 'nt', 'h', 'sd', 'rw', 'ag', 'p', 'ps', 'pv'] },
+  transactions: { cols: ['id', 'd', 's', 't', 'c', 'v', 'pe', 'fp', 'it', 'hc', 'dv', 'nt', 'h', 'sd', 'rw', 'ag', 'p', 'ps', 'pv', 'pd'] },
   cards: { cols: ['id', 's', 'v', 'n', 'd', 'c', 'm', 'e', 'x', 'vh'], bools: ['m'], json: ['vh'] },
   devs: { cols: ['id', 'w', 'd', 't', 'v', 's', 'ps'] },
   agendaItems: { cols: ['id', 'n', 't', 'c', 'pe', 'v', 'day', 'rule', 'fr', 's', 'e', 'mo', 'np', 'kw', 'rw', 'off'], bools: ['off'], keepNull: ['day'] },

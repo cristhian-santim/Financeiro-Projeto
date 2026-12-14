@@ -17,6 +17,7 @@ export type Tx = {
   h?: boolean
   ps?: PayState
   pv?: Cents
+  pd?: string
   rw?: string
   ag?: string
   nt?: string

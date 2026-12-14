@@ -48,6 +48,7 @@ export const transactions = sqliteTable(
     p: text('p'),
     ps: text('ps'),
     pv: integer('pv'),
+    pd: text('pd'),
     extra,
     ...meta,
   },
