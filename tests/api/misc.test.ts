@@ -120,6 +120,21 @@ describe('resumo', () => {
     expect(v.totals.R).toBe(12 * 500010)
     expect(v.totals.D).toBe(0)
   })
+  test('payStat do mês pedido (ou do mês atual no modo ano) igual ao golden; prev = totais do mês anterior', async () => {
+    const r = await S('?year=2026&month=3')
+    expect(r.payStat).toEqual(g.payStat['2026-03'])
+    expect(r.prev).toEqual(g.totals['2026-02'])
+    expect((await S('?year=2026')).payStat).toEqual(g.payStat['2026-12']) // hoje = 2026-12-14
+    expect((await S('?year=2026')).prev).toBeNull()
+    expect((await S('?year=2026&month=1')).prev).toEqual(g.totals['2025-12'])
+  })
+  test('matriz categoria × mês fecha com os totais mensais e por categoria', async () => {
+    const r = await S('?year=2026')
+    for (const t of ['D', 'R'] as const) {
+      for (let m = 0; m < 12; m++) expect(Object.values(r.matrix[t] as Record<string, number[]>).reduce((s, v) => s + v[m], 0)).toBe(r.monthly[t][m])
+      for (const [n, v] of r.byCategory[t] as [string, number][]) expect((r.matrix[t][n] as number[]).reduce((a, b) => a + b, 0)).toBe(v)
+    }
+  })
   test('parâmetros inválidos 400; sem token 401', async () => {
     expect((await summary(call('GET', '/api/v1/summary?year=abc', ctx.token))).status).toBe(400)
     expect((await summary(call('GET', '/api/v1/summary?year=2026&month=13', ctx.token))).status).toBe(400)

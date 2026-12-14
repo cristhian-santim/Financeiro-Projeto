@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Icon, type IconKey } from './Icon'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
+import { PeriodControls } from '@/ui/period/PeriodControls'
 import { sectionOf } from './nav'
 
 const BOTTOM: { key: string; label: string; icon: IconKey; href: string }[] = [
@@ -21,7 +22,7 @@ export function Shell({ children, badges }: { children: ReactNode; badges?: Reco
       <div id="shell">
         <Sidebar pathname={pathname} badges={badges} open={open} onNavigate={() => setOpen(false)} />
         <div id="main">
-          <Topbar onMenu={() => setOpen(true)} />
+          <Topbar onMenu={() => setOpen(true)}><PeriodControls /></Topbar>
           <div id="bkb" />
           <main id="app">{children}</main>
         </div>

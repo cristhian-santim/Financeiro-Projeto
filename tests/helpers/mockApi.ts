@@ -10,10 +10,12 @@ const json = (status: number, body?: unknown) =>
 const err = (status: number, code: string, message: string) => json(status, { error: { code, message } })
 
 /** API simulada em memória (fetch global) com a mesma forma das rotas /api/v1 que a tela de lançamentos usa. */
-export function installMockApi(init: { tx: Tx[]; cats?: Category[] }) {
+export type Route = (call: { path: string; query: URLSearchParams; body: any; ifMatch: string | null; method: string }) => Response | object | undefined
+
+export function installMockApi(opts: { tx: Tx[]; cats?: Category[]; routes?: Route[] }) {
   const db = {
-    tx: init.tx.map((t, i) => ({ ...t, rev: 1, _n: i })) as (Row & { _n: number })[],
-    cats: init.cats ?? ([
+    tx: opts.tx.map((t, i) => ({ ...t, rev: 1, _n: i })) as (Row & { _n: number })[],
+    cats: opts.cats ?? ([
       { n: 'Alimentação', t: 'D', g: 'Alimentação', c: '#2f6fb5' }, { n: 'Moradia', t: 'D', g: 'Moradia', c: '#d9583a' },
       { n: 'Salário V', t: 'R', g: 'Salário V', c: '#0e8a62' }, { n: 'Renda Extra', t: 'R', g: 'Renda Extra', c: '#d29a1f' },
     ] as Category[]),
@@ -54,6 +56,11 @@ export function installMockApi(init: { tx: Tx[]; cats?: Category[] }) {
     const path = url.pathname.replace(/^\/api\/v1/, '')
     calls.push({ method, path, query: url.searchParams, body, ifMatch: headers.get('if-match') })
 
+    for (const r of opts.routes ?? []) {
+      const out = r({ path, query: url.searchParams, body, ifMatch: headers.get('if-match'), method })
+      if (out instanceof Response) return out
+      if (out !== undefined) return json(200, out)
+    }
     if (method === 'GET' && path === '/transactions') return json(200, list(url.searchParams))
     if (method === 'GET' && path === '/categories') return json(200, { items: db.cats.map((c, i) => ({ id: i + 1, ...c, position: i, rev: 1, count: 0, total: 0 })) })
     if (method === 'GET' && path === '/settings/cfg') return json(200, { key: 'cfg', value: DEFAULT_CFG, rev: 1 })

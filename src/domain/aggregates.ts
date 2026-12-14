@@ -59,3 +59,23 @@ export const balances = (a: Tx[], opening: Cents): { atual: Cents; previsto: Cen
   atual: opening + a.reduce((s, t) => s + (t.t === 'R' ? 1 : -1) * paidAmount(t), 0),
   previsto: opening + sumBy(a, 'R') - sumBy(a, 'D'),
 })
+
+const netOfYear = (txs: Tx[], y: number): Cents => {
+  const a = txs.filter((t) => !t.h && t.ps !== 'cancel' && t.d.startsWith(`${y}-`))
+  return sumBy(a, 'R') - sumBy(a, 'D')
+}
+
+/** Saldo calculado dos anos anteriores (`calcOpen`): zero se não há lançamento antes de `year`. */
+export const calcOpening = (year: number, txs: Tx[], open: Record<string, Cents>): Cents =>
+  txs.some((t) => +t.d.slice(0, 4) < year) ? openingBalance(year - 1, txs, open) + netOfYear(txs, year - 1) : 0
+
+/** Saldo de abertura do ano (`openOf`): o informado à mão, senão o calculado. */
+export const openingBalance = (year: number, txs: Tx[], open: Record<string, Cents>): Cents =>
+  String(year) in open ? open[String(year)] : calcOpening(year, txs, open)
+
+/** Total por categoria e por mês (12 posições) — a matriz da tela de Análise. */
+export function categoryMonthly(a: Tx[], type: TxType): Record<string, Cents[]> {
+  const o: Record<string, Cents[]> = {}
+  for (const x of a) if (x.t === type) (o[x.c] ??= Array(12).fill(0))[+x.d.slice(5, 7) - 1] += x.v
+  return o
+}

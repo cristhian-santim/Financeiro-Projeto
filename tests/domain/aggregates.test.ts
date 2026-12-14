@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest'
+import { test, expect, describe } from 'vitest'
 import { loadGolden, testSynthetic } from '../helpers/golden'
 import { sumBy, monthlyTotals, byCategory, netAdjust, payStats, balances } from '@/domain/aggregates'
 import { txStatus, paidAmount } from '@/domain/status'
@@ -78,4 +78,19 @@ test('balances iguala o golden por ano', () => {
   for (const y of Object.keys(g.balances)) {
     expect(balances(period(y, false), state.open[y] ?? 0), y).toEqual(g.balances[y])
   }
+})
+
+import { openingBalance } from '@/domain/aggregates'
+describe('openingBalance (calcOpen/openOf do app antigo)', () => {
+  const t = (d: string, ty: 'R' | 'D', v: number, extra = {}) => ({ id: d + ty + v, d, s: '', t: ty, c: 'x', v, ...extra }) as any
+  const txs = [t('2024-05-01', 'R', 1000), t('2024-06-01', 'D', 300), t('2025-02-01', 'R', 500), t('2025-03-01', 'D', 100, { ps: 'cancel' }), t('2025-04-01', 'D', 50, { h: true })]
+  test('sem informado: soma o líquido dos anos anteriores (cancelado e oculto não contam)', () => {
+    expect(openingBalance(2026, txs, {})).toBe(700 + 500)
+    expect(openingBalance(2025, txs, {})).toBe(700)
+  })
+  test('sem lançamento antes do ano: zero', () => expect(openingBalance(2024, txs, {})).toBe(0))
+  test('valor informado manda; o ano seguinte parte dele', () => {
+    expect(openingBalance(2025, txs, { 2025: 9999 })).toBe(9999)
+    expect(openingBalance(2026, txs, { 2025: 9999 })).toBe(9999 + 500)
+  })
 })
