@@ -3,7 +3,7 @@ rem Cria a "senha" (token) para entrar no app pelo navegador. Rode UMA vez, com 
 chcp 65001 >nul
 title Criar token
 cd /d "%~dp0.."
-if not defined FINANCEIRO_DATA_DIR set "FINANCEIRO_DATA_DIR=C:\meu-financeiro-dados"
+rem a pasta dos dados (C:\meu-financeiro-dados por padrao no Windows) e definida no proprio app: igual para todos os atalhos e para o npm
 set "NOME=navegador"
 set /p NOME=Nome para este token (aperte Enter para usar "navegador"): 
 echo.

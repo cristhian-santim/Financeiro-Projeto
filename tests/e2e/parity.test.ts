@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { defaultDataDir } from '@/server/db'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { GET as summary } from '@/app/api/v1/summary/route'
 import { GET as loan } from '@/app/api/v1/loan/route'
@@ -23,7 +24,7 @@ import { call } from '../helpers/api'
 import type { Golden } from '../helpers/golden'
 
 const BACKUP = process.env.FINANCEIRO_REAL_BACKUP
-const dataDir = process.env.FINANCEIRO_DATA_DIR ?? path.join(os.homedir(), 'Documents', 'meu-financeiro-dados')
+const dataDir = defaultDataDir()
 
 /** Mostra as primeiras diferenças com a chave, e o total, em vez de parar na primeira. */
 function expectNoDiffs(what: string, diffs: string[]) {

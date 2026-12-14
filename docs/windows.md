@@ -58,7 +58,7 @@ Deve terminar sem erro, e a pasta aparece em **Documentos → Financeiro-Projeto
 
 ⚠️ **Não feche a janela preta.** Ela É o app: fechou, o app para. (Pode minimizar.)
 
-Os dados ficam em `C:\meu-financeiro-dados` (de propósito **fora** de Documentos: o OneDrive estraga o banco de dados se ele ficar numa pasta sincronizada).
+Os dados ficam em `C:\meu-financeiro-dados` (de propósito **fora** de Documentos: o OneDrive estraga o banco de dados se ele ficar numa pasta sincronizada). **É a mesma pasta para o `1-iniciar`, para o `npm run serve` e para os comandos de token/importar**, então o token criado por um vale para os outros.
 
 ---
 
@@ -114,13 +114,14 @@ Isso **substitui** o que estiver no app (se estiver vazio, sem problema) e, ante
 | Erro vermelho com `gyp`, `python`, `Visual Studio`, `node-gyp` durante o `[1/3]` | O banco precisou ser compilado. Instale as ferramentas: PowerShell → `winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` (demora e é grande) e rode `1-iniciar` de novo. **Mande o print antes**: talvez outra versão do Node resolva mais rápido. |
 | `EADDRINUSE` ou "porta 3100 em uso" | O app já está ligado em outra janela. Feche a outra e tente de novo. |
 | Navegador abre mas diz "não foi possível conectar" | Esperou menos que o necessário: espere aparecer `Ready` na janela preta e recarregue a página (F5). |
+| "Token inválido" na tela Entrar (token criado por outro jeito) | O token só vale para o banco onde foi criado. Crie de novo com `2-criar-token` (mesmo banco do `1-iniciar`) e compare a linha `Banco: …` com `dados em …` na janela do servidor. |
 | "Token inválido" na tela Entrar | Copie de novo a linha inteira que começa com `fin_` (sem espaços). Se perdeu o token, rode `2-criar-token` de novo com **outro nome** (ex.: `navegador2`). |
 | Qualquer outra coisa | Print da janela preta **inteira** (use `Win+Shift+S`) e mande. |
 
 ## Para quem for ajudar (referência)
 
 - Comandos equivalentes no PowerShell, na pasta do projeto: `npm install`, `npm run build`, `npm run serve`, `npm run token:create -- <nome>`, `npm run import -- <arquivo.json>`, `npm run backup`.
-- Variável de dados: `FINANCEIRO_DATA_DIR` (os `.bat` usam `C:\meu-financeiro-dados` se ela não estiver definida).
+- Variável de dados: `FINANCEIRO_DATA_DIR`; sem ela o padrão no Windows é `C:\meu-financeiro-dados` para o servidor e para todos os comandos. O servidor imprime `Meu Financeiro: dados em …` ao iniciar e `token:create` imprime `Banco: …`: se o token "não vale", compare esses dois caminhos.
 - Testes: `npm test` (2 testes só-Unix são pulados no Windows). Paridade: `$env:FINANCEIRO_REAL_BACKUP="C:\...\backup.json"; npm run test:parity`.
 - Subir ao entrar no Windows: Agendador de Tarefas com ação `windows\1-iniciar.bat`, gatilho "Ao fazer logon".
 - Restaurar backup (app parado): renomear `financeiro.db`, apagar `financeiro.db-wal` e `-shm`, copiar `backups\financeiro-AAAAMMDD-HHMMSS-mmm.db` para `financeiro.db`.
