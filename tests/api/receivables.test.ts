@@ -34,6 +34,23 @@ describe('listar', () => {
   })
 })
 
+describe('ano', () => {
+  test('o resumo do mês traz também previsto e recebido do ano da consulta (soma dos 12 meses)', async () => {
+    const months = Object.keys(g.receivables).filter((k) => k.startsWith('2026-'))
+    expect(months).toHaveLength(12)
+    const r = await j(await L('?ym=2026-05'))
+    expect(r.month.year.planned).toBe(months.reduce((s, k) => s + g.receivables[k].planned, 0))
+    expect(r.month.year.received).toBe(months.reduce((s, k) => s + g.receivables[k].received, 0))
+    expect(Object.keys(r.month.year.byPerson)).toEqual(Object.keys(r.month.byPerson))
+    for (const [w, v] of Object.entries<any>(r.month.year.byPerson)) {
+      const ms = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, '0')}`)
+      const per = await Promise.all(ms.map(async (k) => (await j(await L(`?ym=${k}`))).month.byPerson[w]))
+      expect(v.planned, w).toBe(per.reduce((s, x) => s + x.planned, 0))
+      expect(v.received, w).toBe(per.reduce((s, x) => s + x.received, 0))
+    }
+  })
+})
+
 describe('criar, alterar e excluir', () => {
   test('POST valida pessoa e valor (> 0, centavos) e aplica os padrões do app antigo', async () => {
     expect((await create(call('POST', '/x', ctx.token, { body: { v: 100 } }))).status).toBe(400)

@@ -47,7 +47,15 @@ export function listReceivables(db: Db, ym?: string) {
     byPerson[w] = { planned: receivablePlanned(w, ymi(ym), st.rb, st.cards), received: receivableReceived(w, y, m, st.tx) }
   }
   const sum = (k: 'planned' | 'received') => Object.values(byPerson).reduce((s, p) => s + p[k], 0)
-  return { items, month: { ym, planned: sum('planned'), received: sum('received'), byPerson } }
+  // o ano do mês consultado: previsto = soma dos 12 meses; recebido = o ano todo (`m < 0`)
+  const yearByPerson: Record<string, { planned: number; received: number }> = {}
+  for (const w of Object.keys(byPerson)) {
+    let planned = 0
+    for (let m = 0; m < 12; m++) planned += receivablePlanned(w, y * 12 + m, st.rb, st.cards)
+    yearByPerson[w] = { planned, received: receivableReceived(w, y, -1, st.tx) }
+  }
+  const ysum = (k: 'planned' | 'received') => Object.values(yearByPerson).reduce((s, p) => s + p[k], 0)
+  return { items, month: { ym, planned: sum('planned'), received: sum('received'), byPerson, year: { planned: ysum('planned'), received: ysum('received'), byPerson: yearByPerson } } }
 }
 
 /** Porta do `rbAdd`: sem `s` usa o nome; `m` (mensal) é verdadeiro quando `n` é 0. */

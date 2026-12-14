@@ -10,7 +10,8 @@ const json = (status: number, body?: unknown) =>
 const err = (status: number, code: string, message: string) => json(status, { error: { code, message } })
 
 /** API simulada em memória (fetch global) com a mesma forma das rotas /api/v1 que a tela de lançamentos usa. */
-export type Route = (call: { path: string; query: URLSearchParams; body: any; ifMatch: string | null; method: string }) => Response | object | undefined
+type Out = Response | object | undefined
+export type Route = (call: { path: string; query: URLSearchParams; body: any; ifMatch: string | null; method: string }) => Out | Promise<Out>
 
 export function installMockApi(opts: { tx: Tx[]; cats?: Category[]; routes?: Route[] }) {
   const db = {
@@ -57,7 +58,7 @@ export function installMockApi(opts: { tx: Tx[]; cats?: Category[]; routes?: Rou
     calls.push({ method, path, query: url.searchParams, body, ifMatch: headers.get('if-match') })
 
     for (const r of opts.routes ?? []) {
-      const out = r({ path, query: url.searchParams, body, ifMatch: headers.get('if-match'), method })
+      const out = await r({ path, query: url.searchParams, body, ifMatch: headers.get('if-match'), method })
       if (out instanceof Response) return out
       if (out !== undefined) return json(200, out)
     }

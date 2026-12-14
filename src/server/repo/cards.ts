@@ -115,6 +115,11 @@ export function updateCard(db: Db, app: string, id: string, patch: unknown, chec
       if ('c' in b) set.k = b.c
       if (Object.keys(set).length) tx.update(receivables).set({ ...set, rev: r.rev + 1, updatedAt: now() }).where(eq(receivables.id, r.id)).run()
     }
+    // encerrar a mensalidade (`endCard`): some tudo o que já tinha sido lançado depois do mês de término
+    if (b.e) {
+      const later = tx.select().from(transactions).where(eq(transactions.p, id)).all().filter((t) => t.d.slice(0, 7) > b.e)
+      deleteTransactionsTx(tx, later.map((t) => t.id))
+    }
     return out(tx.select().from(cards).where(eq(cards.id, id)).get())
   })
 }

@@ -93,6 +93,16 @@ describe('alterar', () => {
     expect(row("select count(*) c from transactions where p = 'c1' and ps = 'pend' and v <> 6000").c).toBe(0)
     expect(row("select count(*) c from transactions where p = 'c1' and (ps is null) and v = 6000").c).toBe(0)
   })
+  test('encerrar uma mensalidade (e = AAAA-MM) apaga as cobranças dos meses seguintes e mantém as até lá', async () => {
+    const m = await j(await create(call('POST', '/x', ctx.token, { body: { s: 'Spotify', v: 2190, m: true, d: '2026-12-01', c: 'Assinaturas' } })))
+    const id = m.card.id
+    expect(row('select count(*) c from transactions where p = ?', id).c).toBeGreaterThan(6)
+    expect((await patch(id, { e: '2027-03' }, 1)).status).toBe(200)
+    const left = rows('select substr(d, 1, 7) ym from transactions where p = ? order by d', id).map((r) => r.ym)
+    expect(left.at(0)).toBe('2026-12')
+    expect(left.at(-1)).toBe('2027-03')
+    expect(left).toHaveLength(4)
+  })
   test('valor 0, descrição vazia, campo desconhecido 400; sem If-Match 428; rev velha 409', async () => {
     expect((await patch('c1', { v: 0 }, 1)).status).toBe(400)
     expect((await patch('c1', { s: ' ' }, 1)).status).toBe(400)
