@@ -81,3 +81,21 @@ export type Loan = {
 export type Receivable = { id: string; w: string; s: string; v: Cents; c?: string; m?: boolean; d?: string; e?: string; n?: number; k?: string }
 
 export type Dev = { id: string; w: string; d: string; t: 'e' | 'p'; v: Cents; s: string; ps?: PayState }
+
+/** Estado completo (o `S` do app antigo), com dinheiro em centavos. */
+export type State = {
+  cats: Category[]
+  tx: Tx[]
+  bud: Record<string, Record<string, Cents>>
+  cards: Card[]
+  dev: Dev[]
+  open: Record<string, Cents>
+  ms: Record<string, string>
+  ref: Record<string, unknown>
+  meta: Record<string, unknown>
+  cfg: Record<string, unknown>
+  loan: Loan | null
+  rb: Receivable[]
+  ag: AgendaState | null
+  log: unknown[]
+}

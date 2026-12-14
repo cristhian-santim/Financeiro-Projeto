@@ -41,3 +41,10 @@ test('monthsDiff conta meses completos e nunca é negativo', () => {
   expect(monthsDiff('2025-09-30', '2026-03-30')).toBe(6)
   expect(monthsDiff('2026-05-01', '2026-01-01')).toBe(0)
 })
+
+import { ymi, ymf } from '@/domain/dates'
+test('ymi e ymf são inversos', () => {
+  expect(ymi('2026-03')).toBe(2026 * 12 + 2)
+  expect(ymf(ymi('2026-03'))).toBe('2026-03')
+  expect(ymf(ymi('2026-12') + 1)).toBe('2027-01')
+})

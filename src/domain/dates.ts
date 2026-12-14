@@ -86,3 +86,7 @@ export function monthsDiff(from: string, ref: string): number {
   if (+ref.slice(8, 10) < +from.slice(8, 10)) n--
   return Math.max(0, n)
 }
+
+/** Índice absoluto de mês (ano*12 + mês-1) e o inverso. */
+export const ymi = (ym: string): number => +ym.slice(0, 4) * 12 + +ym.slice(5, 7) - 1
+export const ymf = (i: number): string => `${Math.floor(i / 12)}-${p2((i % 12) + 1)}`
