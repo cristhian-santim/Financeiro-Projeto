@@ -55,3 +55,9 @@ Leitura honesta:
 - `tests/perf/queries.test.ts`, `tests/perf/exports.test.ts`: índices, limite, handle único, statements, fluxo e memória.
 - `tests/ui/staleness.test.tsx`: dado de outro cliente ao focar a janela, otimista + 409.
 - `tests/ui/renders.test.tsx`: barra lateral/superior/gráficos parados ao digitar; contextos por valor; telas que só relêem o que usam.
+
+## Pacote JS e vazamentos (Task 25)
+
+- `npm run build && npm run check-bundle` confere o JS de primeira carga de `/lancamentos` (lido de `.next/diagnostics/route-bundle-stats.json`): **166,5 kB gzip em 11 arquivos**, limite de **200 kB** (ajustável: `--limit-kb`, e `--route` para vigiar outras rotas). Também falha se Chart.js ou SheetJS aparecerem no primeiro carregamento. Ambos só entram por `import()`: o Chart.js quando um gráfico monta (`ChartCanvas`) e o SheetJS ao clicar em "Exportar lista".
+- `tests/ui/check-bundle.test.ts` prova o verificador com builds de teste feitos com esbuild: passa num pacote pequeno e falha ao importar `xlsx` ou `chart.js` de forma estática ou ao passar do limite.
+- `tests/ui/leaks.test.tsx`: 50 idas e vindas entre Painel e Lançamentos deixam 0 gráficos vivos (cada `destroy` espiado); sair da tela ou trocar a configuração antes de a biblioteca carregar não cria gráfico órfão; todo ouvinte de `window`/`document` adicionado pelos atalhos globais e pelo diálogo de edição é removido ao desmontar.
