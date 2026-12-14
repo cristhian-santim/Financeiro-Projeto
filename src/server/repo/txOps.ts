@@ -71,7 +71,7 @@ function setOccStatus(tx: WriteTx, key: string, st: { s: string; d?: string; v?:
   if (!st) tx.delete(agendaOccurrences).where(sql`${agendaOccurrences.key} = ${key} and ${agendaOccurrences.valueOverride} is null`).run()
 }
 
-function findOccurrence(db: Db, key: string) {
+export function findOccurrence(db: Db, key: string) {
   const state = readState(db)
   const ym = key.split('|')[1]
   if (!state.ag || !ym) return { state, o: undefined }
