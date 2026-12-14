@@ -24,9 +24,19 @@ const stub = new Proxy(function () {}, {
   set: () => true,
 })
 
+// o app lê os blocos JSON embutidos (#seed, #fp) em algumas migrações
+const embedded = {}
+for (const id of ['seed', 'fp']) {
+  const mm = html.match(new RegExp(`<script id="${id}" type="application/json">([\\s\\S]*?)</script>`))
+  if (mm) embedded['#' + id] = { textContent: mm[1] }
+}
+const documentStub = new Proxy({}, {
+  get: (_t, k) => (k === 'querySelector' ? (sel) => embedded[sel] ?? stub : stub),
+})
+
 const FROZEN = '2026-12-14T12:00:00'
 const ctx = vm.createContext({
-  document: stub, indexedDB: stub, XLSX: stub, Chart: stub, window: stub, navigator: stub,
+  document: documentStub, indexedDB: stub, XLSX: stub, Chart: stub, window: stub, navigator: stub,
   localStorage: stub, matchMedia: stub, Notification: stub, location: stub,
   setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, scrollTo: () => {},
   addEventListener: () => {}, removeEventListener: () => {}, requestAnimationFrame: () => 0, structuredClone,

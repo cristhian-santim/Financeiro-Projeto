@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { loadGolden } from '../helpers/golden'
+import { loadGolden, testSynthetic } from '../helpers/golden'
 import { occurrencesOf, occurrenceStatus, matchTransaction, occurrencesRange } from '@/domain/agenda'
 
 const { g, state } = loadGolden()
@@ -18,28 +18,28 @@ test('occurrencesOf iguala o golden em todos os meses', () => {
 test('mês antes do início da agenda não tem ocorrências', () => {
   expect(occurrencesOf('2025-12', ag, state.cards)).toEqual([])
 })
-test('vencimento 31 em fevereiro cai em 28 e continua cancelado', () => {
+testSynthetic('vencimento 31 em fevereiro cai em 28 e continua cancelado', () => {
   const o = occurrencesOf('2026-02', ag, state.cards).find((x) => x.key === 'g2|2026-02')!
   expect(o.nom).toBe('2026-02-28')
   expect(occurrenceStatus(o, g.today)).toBe('cancel')
 })
-test('ocorrência sem status e já vencida é late; futura é pend', () => {
+testSynthetic('ocorrência sem status e já vencida é late; futura é pend', () => {
   const past = occurrencesOf('2026-01', ag, state.cards).find((x) => x.key === 'g1|2026-01')!
   expect(occurrenceStatus(past, '2026-12-14')).toBe('late')
   expect(occurrenceStatus(past, '2026-01-01')).toBe('pend')
 })
-test('valor sobrescrito vence o valor do item', () => {
+testSynthetic('valor sobrescrito vence o valor do item', () => {
   const o = occurrencesOf('2026-03', ag, state.cards).find((x) => x.key === 'g1|2026-03')!
   expect(o.v).toBe(510055)
 })
-test('matchTransaction acha o lançamento do mês e ignora os já ligados à agenda', () => {
+testSynthetic('matchTransaction acha o lançamento do mês e ignora os já ligados à agenda', () => {
   const o = occurrencesOf('2026-03', ag, state.cards).find((x) => x.key === 'g1|2026-03')!
   const hit = matchTransaction(o, state.tx)
   expect(hit?.d.startsWith('2026-03')).toBe(true)
   const linked = state.tx.map((t) => (t.id === hit!.id ? { ...t, ag: 'g1|2026-03' } : t))
   expect(matchTransaction(o, linked)).toBeNull()
 })
-test('fatura nunca casa com lançamento', () => {
+testSynthetic('fatura nunca casa com lançamento', () => {
   const f = occurrencesOf('2026-03', ag, state.cards).find((x) => x.fat)!
   expect(matchTransaction(f, state.tx)).toBeNull()
 })

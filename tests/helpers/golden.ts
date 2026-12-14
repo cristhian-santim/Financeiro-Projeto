@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { test } from 'vitest'
 import { fromLegacyState } from '@/domain/legacy'
 
 export type Golden = {
@@ -22,3 +23,6 @@ export function loadGolden(): { g: Golden; state: ReturnType<typeof fromLegacySt
   const g = JSON.parse(fs.readFileSync(file, 'utf8')) as Golden
   return { g, state: fromLegacyState(g.state) }
 }
+
+/** Testes que citam ids/valores do fixture sintético; ficam de fora quando GOLDEN_FILE aponta para dados reais. */
+export const testSynthetic = test.skipIf(!!process.env.GOLDEN_FILE)

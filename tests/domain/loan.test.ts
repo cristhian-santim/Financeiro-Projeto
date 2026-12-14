@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { loadGolden } from '../helpers/golden'
+import { loadGolden, testSynthetic } from '../helpers/golden'
 import { loanAt } from '@/domain/loan'
 
 const { g, state } = loadGolden()
@@ -13,11 +13,11 @@ test('loanAt iguala o golden em todas as datas', () => {
 test('antes do primeiro aporte o saldo é zero', () => {
   expect(loanAt(loan, '2025-09-01')).toEqual({ principal: 0, balance: 0 })
 })
-test('pagamento pendente não entra no saldo', () => {
+testSynthetic('pagamento pendente não entra no saldo', () => {
   expect(loanAt(loan, '2026-12-19')).toEqual(loanAt(loan, '2026-12-20'))
   expect(loanAt(loan, '2026-12-20').principal).toBe(2741300 + 434908 - 100001)
 })
-test('aporte na data de referência já conta', () => {
+testSynthetic('aporte na data de referência já conta', () => {
   expect(loanAt(loan, '2025-09-30').principal).toBe(2741300)
 })
 

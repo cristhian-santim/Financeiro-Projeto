@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { loadGolden } from '../helpers/golden'
+import { loadGolden, testSynthetic } from '../helpers/golden'
 import { receivableActive, receivablePlanned, receivableReceived } from '@/domain/receivables'
 import { ymi } from '@/domain/dates'
 
@@ -20,13 +20,13 @@ test('recebível ligado a cartão que não existe fica inativo', () => {
   const r = { id: 'x', w: 'Z', s: 's', v: 100, c: 'nao-existe' }
   expect(receivableActive(r, ymi('2026-05'), state.cards)).toBe(false)
 })
-test('recebível mensal sem fim vale a partir do início e não antes', () => {
+testSynthetic('recebível mensal sem fim vale a partir do início e não antes', () => {
   const r = state.rb.find((x) => x.id === 'r2')!
   expect(receivableActive(r, ymi('2026-07'), state.cards)).toBe(false)
   expect(receivableActive(r, ymi('2026-08'), state.cards)).toBe(true)
   expect(receivableActive(r, ymi('2030-01'), state.cards)).toBe(true)
 })
-test('recebido do ano inteiro soma todos os meses (m < 0)', () => {
+testSynthetic('recebido do ano inteiro soma todos os meses (m < 0)', () => {
   const total = receivableReceived('Glauco', 2026, -1, state.tx)
   expect(total).toBe(25000)
 })
