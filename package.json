@@ -10,6 +10,7 @@
     "test": "vitest run",
     "lint": "tsc --noEmit",
     "import": "tsx scripts/import.ts",
+    "backup": "tsx scripts/backup.ts",
     "token:create": "tsx scripts/token.ts create",
     "token:revoke": "tsx scripts/token.ts revoke"
   },
