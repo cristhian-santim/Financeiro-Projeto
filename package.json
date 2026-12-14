@@ -12,6 +12,7 @@
     "lint": "tsc --noEmit",
     "import": "tsx scripts/import.ts",
     "backup": "tsx scripts/backup.ts",
+    "seed:large": "tsx scripts/seed-large.ts",
     "token:create": "tsx scripts/token.ts create",
     "token:revoke": "tsx scripts/token.ts revoke"
   },

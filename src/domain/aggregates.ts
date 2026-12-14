@@ -60,18 +60,31 @@ export const balances = (a: Tx[], opening: Cents): { atual: Cents; previsto: Cen
   previsto: opening + sumBy(a, 'R') - sumBy(a, 'D'),
 })
 
-const netOfYear = (txs: Tx[], y: number): Cents => {
-  const a = txs.filter((t) => !t.h && t.ps !== 'cancel' && t.d.startsWith(`${y}-`))
-  return sumBy(a, 'R') - sumBy(a, 'D')
+/** O que o saldo de abertura precisa saber dos lançamentos: o primeiro ano com lançamento e o líquido (receitas − despesas) de cada ano. */
+export type YearNets = { first: number | null; net: Record<number, Cents> }
+
+/** Resume os lançamentos em `YearNets`. Ano com só lançamento oculto ou cancelado conta como "primeiro", mas com líquido zero. */
+export function yearNetsOf(txs: Tx[]): YearNets {
+  const n: YearNets = { first: null, net: {} }
+  for (const t of txs) {
+    const y = +t.d.slice(0, 4)
+    if (n.first === null || y < n.first) n.first = y
+    if (t.h || t.ps === 'cancel') continue
+    n.net[y] = (n.net[y] ?? 0) + (t.t === 'R' ? t.v : -t.v)
+  }
+  return n
 }
 
 /** Saldo calculado dos anos anteriores (`calcOpen`): zero se não há lançamento antes de `year`. */
-export const calcOpening = (year: number, txs: Tx[], open: Record<string, Cents>): Cents =>
-  txs.some((t) => +t.d.slice(0, 4) < year) ? openingBalance(year - 1, txs, open) + netOfYear(txs, year - 1) : 0
+export const calcOpeningFrom = (year: number, n: YearNets, open: Record<string, Cents>): Cents =>
+  n.first !== null && n.first < year ? openingFrom(year - 1, n, open) + (n.net[year - 1] ?? 0) : 0
 
 /** Saldo de abertura do ano (`openOf`): o informado à mão, senão o calculado. */
-export const openingBalance = (year: number, txs: Tx[], open: Record<string, Cents>): Cents =>
-  String(year) in open ? open[String(year)] : calcOpening(year, txs, open)
+export const openingFrom = (year: number, n: YearNets, open: Record<string, Cents>): Cents =>
+  String(year) in open ? open[String(year)] : calcOpeningFrom(year, n, open)
+
+export const calcOpening = (year: number, txs: Tx[], open: Record<string, Cents>): Cents => calcOpeningFrom(year, yearNetsOf(txs), open)
+export const openingBalance = (year: number, txs: Tx[], open: Record<string, Cents>): Cents => openingFrom(year, yearNetsOf(txs), open)
 
 /** Total por categoria e por mês (12 posições) — a matriz da tela de Análise. */
 export function categoryMonthly(a: Tx[], type: TxType): Record<string, Cents[]> {

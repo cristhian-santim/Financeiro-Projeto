@@ -4,8 +4,11 @@ import * as t from '@/server/db/schema'
 import type { AgendaState, State } from '@/domain/types'
 import { SPECS, fromRow } from './tables'
 
-/** Lê o banco inteiro como o `State` do domínio (centavos). */
-export function readState(db: Db): State {
+/**
+ * Lê o banco como o `State` do domínio (centavos). `opts.tx: false` deixa os lançamentos de fora (`tx: []`) para quem não os usa:
+ * com centenas de milhares de linhas, carregá-las à toa custa tempo e memória.
+ */
+export function readState(db: Db, opts: { tx?: boolean } = {}): State {
   const all = <T>(table: any, order?: any): T[] => (order ? db.select().from(table).orderBy(order).all() : db.select().from(table).all()) as T[]
   const rows = (table: any, spec: any, order?: any) => all<any>(table, order).map((r) => fromRow(r, spec))
 
@@ -43,7 +46,7 @@ export function readState(db: Db): State {
 
   return {
     cats: rows(t.categories, SPECS.categories, asc(t.categories.position)) as any,
-    tx: rows(t.transactions, SPECS.transactions) as any,
+    tx: opts.tx === false ? [] : (rows(t.transactions, SPECS.transactions) as any),
     bud,
     cards: rows(t.cards, SPECS.cards) as any,
     dev: rows(t.devs, SPECS.devs) as any,

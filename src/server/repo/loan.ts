@@ -44,7 +44,7 @@ export function validateMovement(kind: Kind, b: unknown, full: boolean): Record<
 export function getLoan(db: Db, ref: string) {
   if (!DATE.test(ref)) throw bad('ref deve ser AAAA-MM-DD.')
   const rate = getSetting<number>(db, 'loan.rate')
-  const { loan } = readState(db)
+  const { loan } = readState(db, { tx: false })
   if (!rate || !loan) throw new HttpError(404, 'not_found', 'Empréstimo não configurado.')
   return {
     ref,

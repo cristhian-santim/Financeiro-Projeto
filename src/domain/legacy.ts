@@ -41,6 +41,13 @@ export function fromLegacyState(raw: unknown): State {
   return mapMoney({ ...DEFAULTS, ...s }, toCents) as State
 }
 
+/** Um lançamento em centavos → o do app antigo (reais). Para exportar em fluxo, sem montar o estado inteiro. */
+export function txToLegacy<T extends Raw>(t: T): Raw {
+  const o: Raw = { ...t }
+  money(o, fromCents, 'v', 'pv')
+  return o
+}
+
 /** Domínio (centavos) → formato do app antigo (reais), o mesmo do backup em JSON. */
 export function toLegacyState(state: State): Record<string, any> {
   return mapMoney(JSON.parse(JSON.stringify(state)), fromCents)

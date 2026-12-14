@@ -1,5 +1,5 @@
 import { eq, inArray, sql } from 'drizzle-orm'
-import type { Db } from '@/server/db'
+import { prepared, type Db } from '@/server/db'
 import { transactions, agendaOccurrences } from '@/server/db/schema'
 import { HttpError } from '@/server/http'
 import { SPECS, fromRow, toRow } from '@/server/import/tables'
@@ -40,7 +40,8 @@ export type TxQuery = {
   q?: string; hidden?: boolean; limit: number; cursor?: string; today: string
 }
 
-export function listTransactions(db: Db, f: TxQuery): { items: TxOut[]; nextCursor: string | null } {
+/** O SQL da listagem e seus parâmetros (o limite também é parâmetro: o mesmo SQL serve a qualquer página). */
+export function listQuery(f: TxQuery): { sql: string; params: Record<string, any> } {
   const where: string[] = []
   const p: Record<string, any> = {}
   if (!f.hidden) where.push('(h is null or h = 0)')
@@ -73,9 +74,13 @@ export function listTransactions(db: Db, f: TxQuery): { items: TxOut[]; nextCurs
     p.cd = m[1]
     p.crid = Number(m[2])
   }
-  const rows = db.$client
-    .prepare(`select rowid as _rid, * from transactions ${where.length ? 'where ' + where.join(' and ') : ''} order by d desc, rowid desc limit ${f.limit + 1}`)
-    .all(p) as any[]
+  p.lim = f.limit + 1
+  return { sql: `select rowid as _rid, * from transactions ${where.length ? 'where ' + where.join(' and ') : ''} order by d desc, rowid desc limit @lim`, params: p }
+}
+
+export function listTransactions(db: Db, f: TxQuery): { items: TxOut[]; nextCursor: string | null } {
+  const { sql, params } = listQuery(f)
+  const rows = prepared(db, sql).all(params) as any[]
   const page = rows.slice(0, f.limit)
   const last = page[page.length - 1]
   return {

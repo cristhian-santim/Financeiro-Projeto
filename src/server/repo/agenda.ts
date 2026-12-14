@@ -191,7 +191,7 @@ export function setOccurrenceValue(db: Db, app: string, key: string, value: unkn
 
 /** Calendário (.ics) das ocorrências pendentes e atrasadas até 12 meses à frente, como o `agIcs`. */
 export function buildIcs(db: Db, today: string): string {
-  const { ag, cards } = readState(db)
+  const { ag, cards } = readState(db, { tx: false })
   const esc = (s: unknown) => String(s).replace(/[,;\\]/g, ' ')
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
   const occs = ag ? occurrencesRange(ag.start, ymf(ymi(today.slice(0, 7)) + 12), ag, cards) : []

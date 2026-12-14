@@ -60,7 +60,7 @@ export function createCard(db: Db, app: string, b: unknown, today: string) {
   const v: number | undefined = o.v ?? (o.total ? Math.round(o.total / Math.max(n, 1)) : undefined)
   if (!v) throw bad('Informe o valor da parcela (v) ou o total.')
   return withWrite(db, { app, action: 'criar compra no cartão', a: s }, (tx) => {
-    const ag = readState(asDb(tx)).ag
+    const ag = readState(asDb(tx), { tx: false }).ag
     let d = o.d as string
     if (ag) {
       let fy = +d.slice(0, 4), fm = +d.slice(5, 7)
@@ -185,7 +185,7 @@ export function countCardCharge(db: Db, app: string, id: string, ym: unknown, to
   return withWrite(db, { app, action: 'contar cobrança do cartão', a: id, b: ym }, (tx) => {
     const cur = getCard(tx, id)
     const card = fromRow(cur, SPECS.cards) as Card
-    const ag = readState(asDb(tx)).ag
+    const ag = readState(asDb(tx), { tx: false }).ag
     const d = nominalDate(ym, ag?.par.due ?? +card.d.slice(8))
     const k = ymi(ym) - ymi(card.d) + 1
     const t: Tx = {

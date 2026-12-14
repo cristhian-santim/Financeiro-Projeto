@@ -36,6 +36,21 @@ export function getDb(): Db {
   return (g.__financeiroDb ??= open(path.join(dataDir(), 'financeiro.db')))
 }
 
+const stmts = new WeakMap<Database.Database, Map<string, Database.Statement>>()
+const MAX_STMTS = 200
+
+/** Statement preparado, reaproveitado por conexão e por texto de SQL (preparar custa mais que executar). */
+export function prepared(db: Db, sql: string): Database.Statement {
+  let m = stmts.get(db.$client)
+  if (!m) stmts.set(db.$client, (m = new Map()))
+  let st = m.get(sql)
+  if (!st) {
+    if (m.size >= MAX_STMTS) m.clear()
+    m.set(sql, (st = db.$client.prepare(sql)))
+  }
+  return st
+}
+
 export function closeDb(): void {
   g.__financeiroDb?.$client.close()
   g.__financeiroDb = undefined
