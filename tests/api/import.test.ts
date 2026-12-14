@@ -5,6 +5,7 @@ import path from 'node:path'
 import { POST as importApi } from '@/app/api/v1/import/route'
 import { GET as listTx } from '@/app/api/v1/transactions/route'
 import { call, FIXTURE, useFixtureDb } from '../helpers/api'
+import { fakeLegacyHtml } from '../helpers/legacyHtml'
 
 const ctx = useFixtureDb()
 const j = async (r: Response) => r.json() as Promise<any>
@@ -30,6 +31,27 @@ const other = () => {
   s.tx = s.tx.slice(0, 3)
   return s
 }
+
+describe('importar o HTML do app antigo', () => {
+  const seed = () => ({ cats: [{ n: 'Mercado', t: 'D', c: '#111', g: 'Mercado' }], tx: [{ id: 'h1', d: '2026-01-05', s: 'Pão', t: 'D', c: 'Mercado', v: 10.5, pe: 'Casa', fp: '' }, { id: 'h2', d: '2026-01-06', s: 'Leite', t: 'D', c: 'Mercado', v: 7.25, pe: 'Casa', fp: '' }], bud: {}, cards: [], dev: [], open: {}, ref: {} })
+  test('extrai os dados embutidos, aplica as migrações e substitui tudo (centavos exatos)', async () => {
+    const r = await post({ replaceAll: true, html: fakeLegacyHtml(seed()) })
+    expect(r.status).toBe(200)
+    const out = await j(r)
+    expect(out.report.transactions).toBe(2)
+    expect(out.warnings).toEqual([]) // v2..v7 aplicadas pelo extrator
+    expect(count('select sum(v) c from transactions')).toBe(1775)
+  })
+  test('HTML que não é o app antigo: 400 com mensagem clara e nada muda', async () => {
+    const r = await post({ replaceAll: true, html: '<html><body>oi</body></html>' })
+    expect(r.status).toBe(400)
+    expect((await j(r)).error.message).toMatch(/não parece ser o Meu Financeiro antigo/i)
+    expect(count('select count(*) c from transactions')).toBe(FIXTURE.tx.length)
+  })
+  test('token de app (Bearer) também não pode mandar HTML: 403', async () => {
+    expect((await post({ replaceAll: true, html: fakeLegacyHtml(seed()) }, ctx.token, 'bearer')).status).toBe(403)
+  })
+})
 
 describe('importar backup .json pela interface', () => {
   test('sem sessão: 401; token de app (Bearer): 403 — substituir tudo é só pela interface', async () => {

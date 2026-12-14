@@ -78,15 +78,21 @@ Pronto, o app abre. Ele está vazio até você importar os dados (Passo 5; na te
 
 ## PASSO 5 — Trazer os dados do app antigo (pelo próprio app)
 
-1. Receba o arquivo de backup **`.json`** de quem tem os dados (por pen drive, WhatsApp ou e-mail; **não** pelo GitHub) e salve, por exemplo, na Área de Trabalho. Quem tem o app antigo gera esse arquivo em **Dados → backup**.
-2. Com o app ligado e aberto no navegador, clique em **Dados** (menu da esquerda) e role até o cartão **"Importar backup (.json)"**.
-3. Clique em **Escolher arquivo** e selecione o `.json`.
-4. Aparece uma caixa dizendo quantos lançamentos o arquivo tem. Confira e clique em **Substituir tudo**.
-5. Pronto: aparece "Backup importado". Vá em **Lançamentos** para ver os dados.
+Você precisa de **um destes dois arquivos**, recebido de quem tem os dados (pen drive, WhatsApp ou e-mail; **não** pelo GitHub):
 
-Isso **substitui** o que estiver no app (se estiver vazio, sem problema) e, antes, guarda uma cópia do banco atual na pasta de backups. Se der erro, a mensagem diz o motivo e nada é alterado.
+- o próprio **`Meu-Financeiro.html`** (o app antigo): **é o mais fácil**, os dados estão dentro dele, não precisa abrir nem exportar nada; ou
+- um backup **`.json`** (gerado no app antigo em Dados → backup).
 
-> O `3-importar-backup` (arrastar o arquivo) continua existindo para quem preferir, mas **o caminho pelo app é o mais fácil**.
+Depois:
+
+1. Com o app ligado e aberto no navegador, clique em **Dados** (menu da esquerda) e role até o cartão **"Importar backup (.json) ou o app antigo (.html)"**.
+2. Clique em **Escolher arquivo** e selecione o `.html` ou o `.json`.
+3. Aparece uma caixa de confirmação (com o nome do arquivo e, no `.json`, quantos lançamentos ele tem). Clique em **Substituir tudo**.
+4. Pronto: aparece "Backup importado". Vá em **Lançamentos** para ver os dados.
+
+Isso **substitui** o que estiver no app (se estiver vazio, sem problema) e, antes, guarda uma cópia do banco atual na pasta de backups. Se der erro, a mensagem diz o motivo (inclusive qual registro e qual campo) e nada é alterado.
+
+> O `3-importar-backup` (arrastar o arquivo) também aceita o `.html` e o `.json`, para quem preferir, mas **o caminho pelo app é o mais fácil**.
 
 ---
 

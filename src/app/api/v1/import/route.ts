@@ -3,22 +3,28 @@ import { requireSession } from '@/server/auth'
 import { backupDir, backupNow } from '@/server/backup'
 import { getDb } from '@/server/db'
 import { HttpError, json } from '@/server/http'
+import { extractLegacyState } from '@/server/import/fromLegacyHtml'
 import { importState, legacyMigrationsMissing } from '@/server/import/importState'
 import { handle, readJson } from '@/server/route'
 
 export const dynamic = 'force-dynamic'
 
 /**
- * Substitui TODOS os dados pelo backup .json do app antigo (aba Dados → Importar). Só pela interface (cookie de sessão),
+ * Substitui TODOS os dados pelo backup .json do app antigo, ou pelos dados embutidos no `Meu-Financeiro.html` dele
+ * (`html`), na aba Dados → Importar. Só pela interface (cookie de sessão),
  * com `replaceAll: true` explícito. Antes de apagar, guarda uma cópia do banco atual na pasta de backups; a importação
  * roda numa transação, então se o arquivo tiver defeito nada muda. Os tokens de API não são tocados.
  */
 export const POST = (req: Request) =>
   handle(req, async (who) => {
     requireSession(who)
-    const b = (await readJson(req)) as { replaceAll?: unknown; state?: unknown } | null
+    const b = (await readJson(req)) as { replaceAll?: unknown; state?: unknown; html?: unknown } | null
     if (!b || b.replaceAll !== true) throw new HttpError(400, 'validation', 'Para substituir os dados, envie replaceAll: true junto com o backup.')
-    const st = b.state as Record<string, unknown> | null
+    let st = b.state as Record<string, unknown> | null
+    if (typeof b.html === 'string') {
+      // o próprio Meu-Financeiro.html do app antigo: os dados estão embutidos nele
+      try { st = extractLegacyState(b.html) } catch (e) { throw new HttpError(400, 'validation', (e as Error).message) }
+    }
     if (!st || typeof st !== 'object' || !Array.isArray(st.tx) || !Array.isArray(st.cats)) {
       throw new HttpError(400, 'validation', 'Este arquivo não parece um backup do Meu Financeiro (faltam as listas de lançamentos e categorias).')
     }
