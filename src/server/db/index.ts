@@ -22,6 +22,8 @@ function open(file: string): Db {
   sqlite.pragma('synchronous = FULL')
   sqlite.pragma('foreign_keys = ON')
   sqlite.pragma('busy_timeout = 5000')
+  // minúsculas com acento, como o toLowerCase() do app antigo (o lower() do SQLite só trata ASCII)
+  sqlite.function('lc', { deterministic: true }, (s) => (s == null ? '' : String(s).toLowerCase()))
   const db = drizzle(sqlite, { schema }) as Db
   migrate(db, { migrationsFolder })
   return db
@@ -37,6 +39,11 @@ export function getDb(): Db {
 export function closeDb(): void {
   g.__financeiroDb?.$client.close()
   g.__financeiroDb = undefined
+}
+
+/** Troca a conexão global (somente testes). */
+export function setDbForTests(db: Db): void {
+  g.__financeiroDb = db
 }
 
 /** Banco em memória, com as migrações aplicadas (para testes). */
