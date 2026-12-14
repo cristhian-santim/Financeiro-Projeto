@@ -41,7 +41,11 @@ type Page = { items: TxRow[]; nextCursor: string | null }
 
 /** Todos os lançamentos do filtro (busca as páginas em sequência; a tela é virtualizada, então não há corte). */
 export function useTransactions(year: number, month: number, person: string, f: TxFilters) {
-  const params = txParams(year, month, person, f)
+  return useTransactionsQuery(txParams(year, month, person, f))
+}
+
+/** Mesma busca paginada, com os parâmetros da API já montados (a Revisão usa "do mês atual em diante"). */
+export function useTransactionsQuery(params: Record<string, string>) {
   const q = useInfiniteQuery({
     queryKey: queryKeys.transactions(params),
     initialPageParam: undefined as string | undefined,

@@ -16,7 +16,7 @@ export const queryKeys = {
   },
   transactions: (f: Filters) => ['transactions', f] as const,
   summary: (f: Filters) => ['summary', f] as const,
-  occurrences: (range: { from: string; to: string }) => ['agenda', 'occurrences', range] as const,
+  occurrences: (range: { from?: string; to?: string }) => ['agenda', 'occurrences', range] as const,
   agendaItems: () => ['agenda', 'items'] as const,
   agendaParams: () => ['agenda', 'params'] as const,
   holidays: (year: number) => ['agenda', 'holidays', year] as const,

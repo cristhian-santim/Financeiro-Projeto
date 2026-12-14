@@ -4,7 +4,7 @@ import { agendaHolidays, agendaItems, agendaOccurrences, categories } from '@/se
 import { HttpError } from '@/server/http'
 import { readState } from '@/server/import/readState'
 import { SPECS, fromRow, toRow } from '@/server/import/tables'
-import { occurrenceStatus, occurrencesRange } from '@/domain/agenda'
+import { matchTransaction, occurrenceStatus, occurrencesRange } from '@/domain/agenda'
 import { holidays, ymf, ymi } from '@/domain/dates'
 import { formatBRL } from '@/domain/money'
 import { newId } from './ids'
@@ -156,15 +156,21 @@ export function setHolidayEnabled(db: Db, app: string, d: string, state: string)
 // ---------------------------------------------------------------- ocorrências
 
 export function listOccurrences(db: Db, today: string, from?: string, to?: string) {
-  const { ag, cards } = readState(db)
+  const { ag, cards, tx: txs } = readState(db)
   if (!ag) return []
   const f = from ?? ag.start
   const t = to ?? ymf(ymi(today.slice(0, 7)) + 12)
   if (!YM.test(f) || !YM.test(t) || ymi(t) < ymi(f)) throw bad('Use from e to no formato AAAA-MM, com to >= from.')
   if (ymi(t) - ymi(f) >= 120) throw bad('O intervalo máximo é de 120 meses.')
+  const revs = new Map(db.select({ key: agendaOccurrences.key, rev: agendaOccurrences.rev }).from(agendaOccurrences).all().map((r) => [r.key, r.rev]))
   return occurrencesRange(f, t, ag, cards).map((o) => ({
     key: o.key, itemId: o.it.id, n: o.it.n, t: o.it.t, c: o.it.c, pe: o.it.pe ?? null, v: o.v, nom: o.nom, ef: o.ef,
     status: occurrenceStatus(o, today), fat: !!o.fat, tx: o.st?.tx ?? null,
+    // baixa: valor pago (total ou parcial) e data; `match`: lançamento solto que já corresponde à ocorrência (a baixa vai vincular a ele)
+    rev: revs.get(o.key) ?? 0,
+    pv: o.st && (o.st.s === 'paid' || o.st.s === 'part') ? (o.st.v ?? o.v) : null,
+    pd: typeof o.st?.d === 'string' ? o.st.d : null,
+    match: ((m) => (m ? { id: m.id, v: m.v } : null))(o.fat ? null : matchTransaction(o, txs)),
   }))
 }
 

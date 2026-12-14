@@ -25,6 +25,21 @@ describe('ocorrências', () => {
     expect(Object.keys(got).length).toBeGreaterThan(12)
     for (const ym of Object.keys(got)) expect(got[ym], ym).toEqual(g.occurrences[ym])
   })
+  test('cada ocorrência traz o valor/data da baixa (pv, pd) e o lançamento que já a cobre (match)', async () => {
+    const r = await j(await OCC('?from=2026-01&to=2027-12'))
+    for (const o of r.items) {
+      expect(o).toHaveProperty('pd')
+      expect(o).toHaveProperty('pv')
+      expect(o).toHaveProperty('match')
+      expect(Number.isInteger(o.rev) && o.rev >= 0).toBe(true) // rev da linha de valor (0 = ainda não existe), para o If-Match do PUT /value
+      if (o.status === 'paid' || o.status === 'part') expect(o.pv).toEqual(expect.any(Number))
+      else expect(o.pv).toBeNull()
+      if (o.fat) expect(o.match).toBeNull()
+      if (o.match) expect(o.match).toMatchObject({ id: expect.any(String), v: expect.any(Number) })
+    }
+    expect(r.items.some((o: any) => o.pv !== null)).toBe(true)
+    expect(r.items.find((o: any) => o.key === 'g1|2026-03').rev).toBe(1)
+  })
   test('sem token 401; intervalo maior que 120 meses 400', async () => {
     expect((await listOcc(call('GET', '/api/v1/agenda/occurrences', null))).status).toBe(401)
     expect((await OCC('?from=2000-01&to=2030-12')).status).toBe(400)
