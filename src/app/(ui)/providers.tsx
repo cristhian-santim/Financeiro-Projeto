@@ -6,6 +6,7 @@ import { ApiError, UnauthorizedError, apiFetch } from '@/ui/api'
 import { queryKeys } from '@/ui/queryKeys'
 import { applyConfig, type Cfg } from '@/ui/theme'
 import { ToastProvider } from '@/ui/shell/Toast'
+import { PeriodProvider } from '@/ui/period/PeriodProvider'
 
 function toLogin(e: unknown) {
   if (e instanceof UnauthorizedError && !location.pathname.startsWith('/entrar')) location.href = '/entrar'
@@ -53,7 +54,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       <ToastProvider>
         <ConfigApplier />
-        {children}
+        <PeriodProvider>{children}</PeriodProvider>
       </ToastProvider>
     </QueryClientProvider>
   )
