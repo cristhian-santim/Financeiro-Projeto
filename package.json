@@ -8,7 +8,14 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 3100",
     "test": "vitest run",
-    "lint": "tsc --noEmit"
+    "test:parity": "PARITY=1 vitest run tests/e2e/parity.test.ts",
+    "lint": "tsc --noEmit",
+    "check-bundle": "node scripts/check-bundle.mjs",
+    "import": "tsx scripts/import.ts",
+    "backup": "tsx scripts/backup.ts",
+    "seed:large": "tsx scripts/seed-large.ts",
+    "token:create": "tsx scripts/token.ts create",
+    "token:revoke": "tsx scripts/token.ts revoke"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",

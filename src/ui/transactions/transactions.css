@@ -1,0 +1,11 @@
+/* Lista virtualizada de lançamentos: grade no lugar da <table> do app antigo, com as mesmas cores/classes. */
+.vt-row{display:grid;grid-template-columns:34px 62px minmax(0,1fr) 170px 40px 130px 110px 70px;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--ln);cursor:pointer;box-sizing:border-box}
+.vt-row:hover{background:var(--sf2)}
+.vt-th{cursor:default;height:34px;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.vt-th:hover{background:none}
+.vt-desc{min-width:0}.vt-desc .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt-desc .tag{margin-left:6px}
+.vt-gh{display:flex;align-items:center;gap:10px;height:100%;padding:0 10px;background:var(--sf2);border-bottom:1px solid var(--ln);font-size:12.5px;box-sizing:border-box}
+.vt-row .act{display:flex;justify-content:flex-end;opacity:.0;transition:opacity .15s}.vt-row:hover .act,.vt-row:focus-within .act{opacity:1}
+.vt-row.hh{opacity:.6}.vt-row.cx .nm,.vt-row.cx .vl{text-decoration:line-through;opacity:.65}
+@media (hover:none){.vt-row .act{opacity:1}}
+@media (max-width:960px){.vt-row{grid-template-columns:34px 48px minmax(0,1fr) 110px 100px 70px}.vt-cat,.vt-pe{display:none}}

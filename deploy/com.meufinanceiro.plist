@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Mantém o Meu Financeiro de pé: sobe no login e reinicia se cair.
+  Antes de instalar, troque CAMINHO_DO_REPO pelo caminho absoluto deste repositório e rode `npm run build` uma vez.
+  Instalar:   cp deploy/com.meufinanceiro.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.meufinanceiro.plist
+  Desinstalar: launchctl unload ~/Library/LaunchAgents/com.meufinanceiro.plist && rm ~/Library/LaunchAgents/com.meufinanceiro.plist
+  Sem segredos aqui: tokens de app vêm de `npm run token:create` (guardados com hash no banco).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.meufinanceiro</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>CAMINHO_DO_REPO/scripts/serve.sh</string>
+  </array>
+  <key>WorkingDirectory</key><string>CAMINHO_DO_REPO</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key><string>/tmp/meufinanceiro.log</string>
+  <key>StandardErrorPath</key><string>/tmp/meufinanceiro.log</string>
+</dict>
+</plist>
