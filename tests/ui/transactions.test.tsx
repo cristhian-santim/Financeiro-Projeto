@@ -59,6 +59,7 @@ describe('estado vazio', () => {
     installMockApi({ tx: [] })
     renderScreen(2)
     expect(await screen.findByText('Nada por aqui')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Importar backup/ }).getAttribute('href')).toBe('/dados')
     fireEvent.click(screen.getByRole('button', { name: /Novo lançamento/ }))
     expect(await screen.findByRole('heading', { name: 'Novo lançamento' })).toBeTruthy()
   })

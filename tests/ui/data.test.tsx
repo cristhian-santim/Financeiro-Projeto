@@ -232,3 +232,49 @@ describe('Ajuda', () => {
     expect(document.body.textContent).not.toMatch(/IndexedDB|salvamento automático em arquivo/i)
   })
 })
+
+describe('Dados: importar backup', () => {
+  const file = (obj: unknown, name = 'backup.json') => new File([typeof obj === 'string' ? obj : JSON.stringify(obj)], name, { type: 'application/json' })
+  const choose = (f: File) => fireEvent.change(screen.getByLabelText('Arquivo de backup (.json)'), { target: { files: [f] } })
+  const small = () => { const s = JSON.parse(JSON.stringify(FIXTURE)); s.tx = s.tx.slice(0, 2); return s }
+  const count = () => (db.$client.prepare('select count(*) c from transactions').get() as { c: number }).c
+
+  test('escolher o arquivo mostra o resumo e só substitui depois de confirmar', async () => {
+    mount(<DataScreen today={TODAY} now={() => NOW} save={vi.fn()} />)
+    await screen.findByTestId('last-backup')
+    choose(file(small()))
+    expect(await screen.findByText(/2 lançamentos/)).toBeTruthy()
+    expect(within(screen.getByRole('group', { name: 'Confirmar importação' })).getByText(/substitui todos os dados/i)).toBeTruthy()
+    expect(count()).toBe(FIXTURE.tx.length) // ainda nada mudou
+    fireEvent.click(screen.getByRole('button', { name: 'Substituir tudo' }))
+    await waitFor(() => expect(count()).toBe(2))
+    expect(await screen.findByText(/Backup importado/)).toBeTruthy()
+  })
+  test('cancelar não grava nada', async () => {
+    const { api } = mount(<DataScreen today={TODAY} now={() => NOW} save={vi.fn()} />)
+    await screen.findByTestId('last-backup')
+    choose(file(small()))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('button', { name: 'Substituir tudo' })).toBeNull()
+    expect(writes(api)).toHaveLength(0)
+    expect(count()).toBe(FIXTURE.tx.length)
+  })
+  test('arquivo que não é JSON, ou JSON que não é backup: mensagem clara e sem confirmação', async () => {
+    mount(<DataScreen today={TODAY} now={() => NOW} save={vi.fn()} />)
+    await screen.findByTestId('last-backup')
+    choose(file('isto não é json'))
+    expect(await screen.findByText(/não é um arquivo JSON válido/i)).toBeTruthy()
+    choose(file({ foo: 1 }))
+    expect(await screen.findByText(/não parece um backup/i)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Substituir tudo' })).toBeNull()
+  })
+  test('erro do servidor aparece na tela e os dados ficam', async () => {
+    mount(<DataScreen today={TODAY} now={() => NOW} save={vi.fn()} />)
+    await screen.findByTestId('last-backup')
+    const s = small(); s.tx[0].v = 'abc'
+    choose(file(s))
+    fireEvent.click(await screen.findByRole('button', { name: 'Substituir tudo' }))
+    expect(await screen.findByText(/valor inválido/i)).toBeTruthy()
+    expect(count()).toBe(FIXTURE.tx.length)
+  })
+})
