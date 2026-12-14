@@ -266,7 +266,7 @@ describe('edição, status, duplicar e lote', () => {
     await screen.findByText('Conflito')
     api.db.tx[0].rev = 7 // outro app alterou no meio
     fireEvent.click(within(rowOf('Conflito')).getByRole('button', { name: /Pago/ }))
-    expect(await screen.findByText(/alterado/i)).toBeTruthy()
+    expect(await screen.findByText('Alguém alterou este registro; recarregamos.')).toBeTruthy()
     expect(screen.getByText('Conflito')).toBeTruthy()
   })
 })
