@@ -3,7 +3,7 @@ rem Importa o backup (.json) do app antigo. Arraste o arquivo .json para cima de
 chcp 65001 >nul
 title Importar backup
 cd /d "%~dp0.."
-if not defined FINANCEIRO_DATA_DIR set "FINANCEIRO_DATA_DIR=C:\meu-financeiro-dados"
+rem a pasta dos dados (C:\meu-financeiro-dados por padrao no Windows) e definida no proprio app: igual para todos os atalhos e para o npm
 set "ARQ=%~1"
 if "%ARQ%"=="" set /p ARQ=Cole aqui o caminho do arquivo de backup .json e aperte Enter: 
 set "ARQ=%ARQ:"=%"

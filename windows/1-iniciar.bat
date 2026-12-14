@@ -3,14 +3,14 @@ rem Meu Financeiro - instala (se precisar), monta e liga o servidor. Dois clique
 chcp 65001 >nul
 title Meu Financeiro (deixe esta janela aberta)
 cd /d "%~dp0.."
-if not defined FINANCEIRO_DATA_DIR set "FINANCEIRO_DATA_DIR=C:\meu-financeiro-dados"
+rem a pasta dos dados (C:\meu-financeiro-dados por padrao no Windows) e definida no proprio app: igual para todos os atalhos e para o npm
 
 where node >nul 2>nul
 if errorlevel 1 goto sem_node
 
 echo.
 echo === Meu Financeiro ===
-echo Pasta dos dados: %FINANCEIRO_DATA_DIR%
+echo Os dados ficam em C:\meu-financeiro-dados (o servidor mostra o caminho ao ligar).
 echo.
 echo [1/3] Instalando pecas (na primeira vez demora alguns minutos)...
 call npm install

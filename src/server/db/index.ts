@@ -10,8 +10,20 @@ export type Db = BetterSQLite3Database<typeof schema> & { $client: Database.Data
 
 const migrationsFolder = path.join(process.cwd(), 'drizzle')
 
+/**
+ * Onde ficam o banco, os backups e os tokens. Uma só regra para tudo (servidor, `token:create`, `import`, `backup`),
+ * senão cada um abriria um banco diferente e o token criado por um não valeria no outro.
+ * No Windows o padrão é `C:\meu-financeiro-dados`: `Documentos` costuma ser sincronizado pelo OneDrive, que corrompe SQLite em uso.
+ */
+export function defaultDataDir(platform: string = process.platform, env: Record<string, string | undefined> = process.env, home: string = os.homedir()): string {
+  const set = env.FINANCEIRO_DATA_DIR
+  if (set) return set.replace(/^~/, home)
+  if (platform === 'win32') return path.win32.join(env.SystemDrive || 'C:', 'meu-financeiro-dados')
+  return path.join(home, 'Documents', 'meu-financeiro-dados')
+}
+
 export function dataDir(): string {
-  const dir = (process.env.FINANCEIRO_DATA_DIR ?? '~/Documents/meu-financeiro-dados').replace(/^~/, os.homedir())
+  const dir = defaultDataDir()
   fs.mkdirSync(dir, { recursive: true })
   return dir
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Sobe o Meu Financeiro (faz o build se faltar e inicia o servidor na porta 3100, escutando na LAN).
 // Funciona igual em macOS, Linux e Windows: `npm run serve`. (No Mac, o launchd chama scripts/serve.sh.)
-// Dados: FINANCEIRO_DATA_DIR (veja docs/windows.md). Nenhum segredo passa por aqui.
+// Dados: FINANCEIRO_DATA_DIR; sem ela, no Windows é C:\meu-financeiro-dados (veja docs/windows.md). Nenhum segredo passa por aqui.
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
