@@ -1,8 +1,8 @@
-import { requireAuth } from './auth'
+import { requireAuth, type Who } from './auth'
 import { errorResponse } from './http'
 
 /** Autentica, roda o handler e converte erros em respostas JSON `{error:{code,message}}`. */
-export async function handle(req: Request, fn: (who: { app: string }) => Response | Promise<Response>): Promise<Response> {
+export async function handle(req: Request, fn: (who: Who) => Response | Promise<Response>): Promise<Response> {
   try {
     return await fn(requireAuth(req))
   } catch (e) {

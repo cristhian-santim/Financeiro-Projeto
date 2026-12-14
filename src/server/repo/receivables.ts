@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import type { Db } from '@/server/db'
 import { receivables, transactions } from '@/server/db/schema'
 import { HttpError } from '@/server/http'
@@ -77,7 +77,7 @@ export function updateReceivable(db: Db, app: string, id: string, patch: Record<
     check(cur.rev)
     const set: Record<string, any> = { ...patch }
     for (const k of Object.keys(set)) if (typeof set[k] === 'boolean') set[k] = set[k] ? 1 : 0
-    if (patch.w && patch.w !== cur.w) tx.update(transactions).set({ rw: patch.w }).where(eq(transactions.rw, cur.w)).run()
+    if (patch.w && patch.w !== cur.w) tx.update(transactions).set({ rw: patch.w, rev: sql`${transactions.rev} + 1`, updatedAt: now() }).where(eq(transactions.rw, cur.w)).run()
     tx.update(receivables).set({ ...set, rev: cur.rev + 1, updatedAt: now() }).where(eq(receivables.id, id)).run()
     return out(tx.select().from(receivables).where(eq(receivables.id, id)).get())
   })

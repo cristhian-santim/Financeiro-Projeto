@@ -32,7 +32,7 @@ describe('POST /api/session', () => {
     expect(c).toMatch(/Path=\//)
     expect(c).not.toMatch(/Secure/i) // HTTP simples na LAN
     const cookie = c.split(';')[0]
-    expect(authenticate(new Request('http://localhost:3100/api/v1/transactions', { headers: { cookie } }))).toEqual({ app: 'planilha' })
+    expect(authenticate(new Request('http://localhost:3100/api/v1/transactions', { headers: { cookie } }))).toEqual({ app: 'planilha', via: 'cookie' })
   })
   test('token revogado depois do login: o cookie deixa de valer na hora', async () => {
     const cookie = cookieOf(await login(ctx.token)).split(';')[0]

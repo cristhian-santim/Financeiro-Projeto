@@ -88,6 +88,9 @@ export function payOccurrence(db: Db, app: string, key: string, b: PayInput): { 
   if (!o) throw new HttpError(404, 'not_found', 'Ocorrência não encontrada.')
   const ym = key.split('|')[1]
   const ip = !!b.partial && b.value < o.v
+  const prev = o.st
+  // pagar de novo (duplo clique, dois apps) criaria um segundo lançamento e contaria a despesa duas vezes
+  if (prev?.s === 'paid') throw new HttpError(409, 'conflict', 'Esta ocorrência já foi paga. Desfaça o pagamento antes de pagar de novo.')
 
   return withWrite(db, { app, action: o.it.n, a: 'Pendente', b: ip ? 'Parcial' : o.it.t === 'R' ? 'Recebido' : 'Pago', x: `${formatBRL(b.value)} em ${b.date}` }, (tx) => {
     let id: string | null = null
@@ -103,7 +106,10 @@ export function payOccurrence(db: Db, app: string, key: string, b: PayInput): { 
         }
       }
     } else {
-      const m = matchTransaction(o, state.tx)
+      // depois de um pagamento parcial o lançamento já existe (ligado por `ag`): "quitar o restante" o atualiza
+      const linked = prev?.s === 'part' && prev.tx ? state.tx.find((t) => t.id === prev.tx) : undefined
+      const m = linked ?? matchTransaction(o, state.tx)
+      if (linked) cr = prev?.cr ? 1 : 0 // o desfazer continua apagando o que o pagamento criou
       if (m) {
         id = m.id
         const set = ip ? { ps: 'part', pv: b.value, pd: b.date } : { d: b.date, v: b.value, ps: null, pv: null, pd: b.date }

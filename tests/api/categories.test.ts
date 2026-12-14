@@ -58,6 +58,25 @@ describe('renomear e mudar a cor', () => {
   })
 })
 
+describe('cascatas sobem a rev dos lançamentos (um editor aberto não sobrescreve em silêncio)', () => {
+  const revs = (c: string) => ctx.db.$client.prepare('select id, rev from transactions where c = ? order by id').all(c) as { id: string; rev: number }[]
+  test('renomear a categoria sobe a rev só dos lançamentos que mudaram; o PATCH com a rev antiga dá 409', async () => {
+    const antes = revs('Assinaturas')
+    expect(antes.length).toBeGreaterThan(0)
+    await patch('Assinaturas', { n: 'Streaming' }, 1)
+    const depois = revs('Streaming')
+    expect(depois.map((r) => r.rev)).toEqual(antes.map((r) => r.rev + 1))
+    const stale = await (await import('@/app/api/v1/transactions/[id]/route')).PATCH(call('PATCH', '/x', ctx.token, { body: { s: 'x', c: 'Assinaturas' }, ifMatch: antes[0].rev }), params({ id: antes[0].id }))
+    expect(stale.status).toBe(409)
+  })
+  test('mesclar sobe a rev dos lançamentos movidos', async () => {
+    const antes = revs('Moradia')
+    await mergeInto('Moradia', 'Alimentação')
+    const movidos = ctx.db.$client.prepare(`select id, rev from transactions where id in (${antes.map(() => '?').join(',')}) order by id`).all(...antes.map((r) => r.id)) as { id: string; rev: number }[]
+    expect(movidos.map((r) => r.rev)).toEqual(antes.map((r) => r.rev + 1))
+  })
+})
+
 describe('mesclar', () => {
   test('move lançamentos, cartões, a receber, itens da agenda e soma o orçamento; remove a categoria', async () => {
     const r = await mergeInto('Moradia', 'Alimentação')

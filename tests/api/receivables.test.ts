@@ -64,6 +64,12 @@ describe('criar, alterar e excluir', () => {
     const parcelado = await j(await create(call('POST', '/x', ctx.token, { body: { w: 'Bia', v: 500, n: 3, d: '2026-09-01' } })))
     expect(parcelado.m).toBe(false)
   })
+  test('renomear a pessoa sobe a rev dos lançamentos atualizados', async () => {
+    const antes = ctx.db.$client.prepare("select id, rev from transactions where rw = 'Glauco' order by id").all() as { id: string; rev: number }[]
+    await PATCH(call('PATCH', '/x', ctx.token, { body: { w: 'Glauco III' }, ifMatch: 1 }), params({ id: 'r1' }))
+    const depois = ctx.db.$client.prepare("select id, rev from transactions where rw = 'Glauco III' order by id").all() as { id: string; rev: number }[]
+    expect(depois.map((r) => r.rev)).toEqual(antes.map((r) => r.rev + 1))
+  })
   test('PATCH renomear a pessoa atualiza rw dos lançamentos; exige If-Match', async () => {
     expect((await PATCH(call('PATCH', '/x', ctx.token, { body: { w: 'G2' } }), params({ id: 'r1' }))).status).toBe(428)
     const r = await PATCH(call('PATCH', '/x', ctx.token, { body: { w: 'Glauco II' }, ifMatch: 1 }), params({ id: 'r1' }))

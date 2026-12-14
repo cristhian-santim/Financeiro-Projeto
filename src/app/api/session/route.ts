@@ -1,4 +1,5 @@
-import { SESSION_COOKIE, authenticateToken } from '@/server/auth'
+import { errorResponse } from '@/server/http'
+import { SESSION_COOKIE, assertSameOrigin, authenticateToken } from '@/server/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -6,6 +7,7 @@ const noStore = { 'Cache-Control': 'no-store' }
 
 /** Troca um token de app válido por cookie httpOnly (a interface usa a mesma autenticação da API, sem usuário/senha). */
 export async function POST(req: Request): Promise<Response> {
+  try { assertSameOrigin(req) } catch (e) { return errorResponse(e) }
   let body: { token?: unknown }
   try {
     body = await req.json()

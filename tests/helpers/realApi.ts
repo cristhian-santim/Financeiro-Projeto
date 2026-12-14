@@ -42,7 +42,7 @@ export function realRoutes(db: Db): Route {
     const mod = await import(/* @vite-ignore */ hit.file)
     const handler = mod[method]
     if (!handler) return undefined
-    const headers: Record<string, string> = { authorization: `Bearer ${token}` }
+    const headers: Record<string, string> = { cookie: `fin_session=${encodeURIComponent(token)}` } // como a interface real
     if (ifMatch) headers['if-match'] = ifMatch
     if (body !== undefined) headers['content-type'] = 'application/json'
     const qs = query.toString()

@@ -6,14 +6,28 @@ import { call, params, useFixtureDb } from '../helpers/api'
 
 const ctx = useFixtureDb()
 const j = async (r: Response) => r.json() as Promise<any>
-const mk = (name: unknown) => create(call('POST', '/x', ctx.token, { body: { name } }))
-const rm = (name: string, token: string | null = ctx.token) => revoke(call('DELETE', '/x', token), params({ name: encodeURIComponent(name) }))
+// criar e revogar tokens é coisa da sessão da interface (cookie), não de um token de app
+const asCookie = (req: Request, token: string | null) => {
+  const h = new Headers(req.headers)
+  h.delete('authorization')
+  if (token) h.set('cookie', `fin_session=${encodeURIComponent(token)}`)
+  return new Request(req, { headers: h })
+}
+const mk = (name: unknown) => create(asCookie(call('POST', '/x', null, { body: { name } }), ctx.token))
+const rm = (name: string, token: string | null = ctx.token) => revoke(asCookie(call('DELETE', '/x', null), token), params({ name: encodeURIComponent(name) }))
 
 describe('tokens', () => {
   test('exigem autenticação', async () => {
     expect((await list(call('GET', '/x', null))).status).toBe(401)
     expect((await create(call('POST', '/x', null, { body: { name: 'a' } }))).status).toBe(401)
     expect((await rm('planilha', null)).status).toBe(401)
+  })
+  test('um token de app NÃO cria nem revoga tokens (só a sessão da interface): 403', async () => {
+    expect((await create(call('POST', '/x', ctx.token, { body: { name: 'backdoor' } }))).status).toBe(403)
+    expect((await revoke(call('DELETE', '/x', ctx.token), params({ name: 'planilha' }))).status).toBe(403)
+    const l = await j(await list(call('GET', '/x', ctx.token)))
+    expect(l.items.some((t: any) => t.name === 'backdoor')).toBe(false)
+    expect((await anyProtected(call('GET', '/x', ctx.token))).status).toBe(200) // o token continua valendo
   })
   test('criar devolve o valor uma única vez; a listagem nunca traz valor nem hash', async () => {
     const r = await mk('Atalho do celular')

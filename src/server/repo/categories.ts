@@ -53,7 +53,7 @@ export function updateCategory(db: Db, app: string, id: number, patch: unknown, 
     if ('c' in b) set.c = b.c
     if (n !== undefined && n !== cur.n) {
       if (dupOf(tx, n, cur.t, id)) throw new HttpError(409, 'conflict', 'Já existe uma categoria com esse nome.')
-      tx.update(transactions).set({ c: n }).where(sql`${transactions.c} = ${cur.n} and ${transactions.t} = ${cur.t}`).run()
+      tx.update(transactions).set({ c: n, rev: sql`${transactions.rev} + 1`, updatedAt: now() }).where(sql`${transactions.c} = ${cur.n} and ${transactions.t} = ${cur.t}`).run()
       if (cur.t === 'D') {
         tx.run(sql`delete from budgets where category = ${n} and exists (select 1 from budgets b where b.category = ${cur.n})`)
         tx.update(budgets).set({ category: n }).where(eq(budgets.category, cur.n)).run()
@@ -79,7 +79,7 @@ export function mergeCategory(db: Db, app: string, id: number, into: unknown) {
       throw new HttpError(404, 'not_found', 'Categoria de destino não encontrada.')
     }
     if (dest.id === src.id) throw bad('Origem e destino são a mesma categoria.')
-    const moved = tx.update(transactions).set({ c: dest.n }).where(sql`${transactions.c} = ${src.n} and ${transactions.t} = ${src.t}`).run().changes
+    const moved = tx.update(transactions).set({ c: dest.n, rev: sql`${transactions.rev} + 1`, updatedAt: now() }).where(sql`${transactions.c} = ${src.n} and ${transactions.t} = ${src.t}`).run().changes
     if (src.t === 'D') {
       tx.update(cards).set({ c: dest.n }).where(eq(cards.c, src.n)).run()
       tx.update(receivables).set({ k: dest.n }).where(eq(receivables.k, src.n)).run()

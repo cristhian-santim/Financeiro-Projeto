@@ -81,6 +81,24 @@ describe('pagar, desfazer e cancelar ocorrências', () => {
     await P('g3|2026-02', { date: '2026-02-10', value: 40000, partial: true })
     expect(occ('g3|2026-02').s).toBe('paid')
   })
+  test('parcial seguido de "quitar o restante" atualiza o mesmo lançamento: a despesa não é contada duas vezes', async () => {
+    await P('g3|2026-02', { date: '2026-02-05', value: 10000, partial: true })
+    const r = await P('g3|2026-02', { date: '2026-02-10', value: 40000 })
+    expect(r.status).toBe(200)
+    expect(row("select count(*) c from transactions where ag = 'g3|2026-02'").c).toBe(1)
+    expect(row("select v, ps, pv, pd from transactions where ag = 'g3|2026-02'")).toEqual({ v: 40000, ps: null, pv: null, pd: '2026-02-10' })
+    expect(occ('g3|2026-02')).toMatchObject({ s: 'paid', cr: 1 })
+    // desfazer remove o lançamento que o pagamento criou: não sobra o parcial solto
+    expect((await U('g3|2026-02')).status).toBeLessThan(300)
+    expect(row("select count(*) c from transactions where ag = 'g3|2026-02'").c).toBe(0)
+  })
+  test('pagar duas vezes a mesma ocorrência: a segunda dá 409 e nada é criado', async () => {
+    expect((await P('g3|2026-02', { date: '2026-02-10', value: 40000 })).status).toBe(200)
+    const r = await P('g3|2026-02', { date: '2026-02-11', value: 40000 })
+    expect(r.status).toBe(409)
+    expect(row("select count(*) c from transactions where ag = 'g3|2026-02'").c).toBe(1)
+    expect(row("select count(*) c from log where n = 'IPTU'").c).toBe(1)
+  })
   test('desfazer pagamento que criou o lançamento remove o lançamento', async () => {
     await P('g3|2026-02', { date: '2026-02-10', value: 40000 })
     expect((await U('g3|2026-02')).status).toBe(200)

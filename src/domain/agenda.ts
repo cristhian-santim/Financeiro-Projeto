@@ -57,11 +57,25 @@ export function occurrencesRange(from: string, to: string, A: AgendaState | null
 export const occurrenceStatus = (o: Occurrence, today: string): OccurrenceState =>
   o.st ? o.st.s : o.ef < today ? 'late' : 'pend'
 
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Regex que casa um lançamento com o item: a palavra-chave (regex do usuário) ou o começo do nome. Uma palavra-chave
+ * inválida já gravada, ou um nome com "(" solto, não pode derrubar o resumo e a agenda: cai no nome, como texto literal.
+ */
+export function itemRegex(kw: string | undefined, name: string): RegExp {
+  if (kw) {
+    try { return new RegExp(kw, 'i') } catch { /* cai no nome */ }
+  }
+  // o app antigo usava o nome como regex; só quando ela é inválida o nome passa a valer como texto literal
+  try { return new RegExp('^' + name, 'i') } catch { return new RegExp('^' + escapeRe(name), 'i') }
+}
+
 /** Lançamento do mês que "casa" com a ocorrência (por palavra-chave) e ainda não está ligado à agenda. */
 export function matchTransaction(o: Occurrence, txs: Tx[]): Tx | null {
   if (o.fat) return null
   const ym = o.key.split('|')[1]
-  const re = new RegExp(o.it.kw || '^' + o.it.n, 'i')
+  const re = itemRegex(o.it.kw, o.it.n)
   const t = o.it.t === 'R' ? 'R' : 'D'
   return txs.find((x) => !x.h && !x.ag && x.t === t && x.d.startsWith(ym) && re.test(x.s)) ?? null
 }

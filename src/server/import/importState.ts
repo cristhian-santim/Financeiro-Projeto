@@ -1,6 +1,7 @@
 import { fromLegacyState } from '@/domain/legacy'
 import type { Db } from '@/server/db'
 import * as t from '@/server/db/schema'
+import { normalizeBackup } from './normalize'
 import { SPECS, toRow } from './tables'
 
 export type ImportReport = Record<string, number>
@@ -15,9 +16,11 @@ const CHUNK = 100
 export function importState(db: Db, input: unknown): ImportReport {
   const j = input as Record<string, unknown> | null
   if (!j || typeof j !== 'object' || !Array.isArray(j.tx) || !Array.isArray(j.cats)) throw new Error('arquivo inválido')
-  const s = fromLegacyState(input)
+  const { state: clean, ignored } = normalizeBackup(j)
+  const s = fromLegacyState(clean)
   const now = Date.now()
   const report: ImportReport = {}
+  if (ignored.duplicatedCategories) report.categoriasDuplicadasIgnoradas = ignored.duplicatedCategories
 
   db.transaction((d) => {
     const put = (name: string, table: any, rows: Record<string, any>[]) => {

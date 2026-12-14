@@ -90,6 +90,16 @@ describe('itens', () => {
     expect(it).toMatchObject({ n: 'Novo item', t: 'P', pe: 'Casa', v: 0, day: null, rule: 'next', fr: 'm', s: '2026-01', rev: 1 })
     expect(it.id.startsWith('g')).toBe(true)
   })
+  test('palavra-chave inválida (regex quebrada) dá 400; nome com parêntese solto é aceito e não derruba o resumo nem a agenda', async () => {
+    const it = (await j(await listItems(call('GET', '/x', ctx.token)))).items[0]
+    const patch = (b: object, rev: number) => patchItem(call('PATCH', '/x', ctx.token, { body: b, ifMatch: rev }), params({ id: it.id }))
+    for (const kw of ['*x', 'C++', '[', '(a']) expect((await patch({ kw }, it.rev)).status, kw).toBe(400)
+    const r = await patch({ n: 'Plano (saúde' }, it.rev)
+    expect(r.status).toBe(200)
+    expect((await OCC('?from=2026-01&to=2026-12')).status).toBe(200)
+    const sum = await (await import('@/app/api/v1/summary/route')).GET(call('GET', '/api/v1/summary?year=2026&month=3', ctx.token))
+    expect(sum.status).toBe(200)
+  })
   test('PATCH: trocar o tipo ajusta a regra; periodicidade p sem np vira 2; day é limitado a 1–31', async () => {
     const it = await j(await createItem(call('POST', '/x', ctx.token, body({}))))
     const patch = (b: object, rev: number) => patchItem(call('PATCH', '/x', ctx.token, { body: b, ifMatch: rev }), params({ id: it.id }))

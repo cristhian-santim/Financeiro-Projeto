@@ -34,6 +34,9 @@ export function validateItem(b: unknown): Record<string, any> {
   if ('v' in o && (!Number.isInteger(o.v) || o.v < 0)) throw bad('v deve ser inteiro de centavos, zero ou mais.')
   for (const k of ['n', 'c', 'pe', 'kw', 'rw', 'mo']) if (k in o && typeof o[k] !== 'string') throw bad(`${k} deve ser texto.`)
   for (const k of ['s', 'e']) if (k in o && o[k] !== '' && !(typeof o[k] === 'string' && YM.test(o[k]))) throw bad(`${k} deve ser AAAA-MM.`)
+  if (typeof o.kw === 'string' && o.kw) {
+    try { new RegExp(o.kw, 'i') } catch { throw bad(`Palavra-chave inválida: "${o.kw}" não é uma expressão regular válida.`) }
+  }
   if ('off' in o && typeof o.off !== 'boolean') throw bad('off deve ser verdadeiro ou falso.')
   for (const k of ['day', 'np']) if (k in o) o[k] = o[k] === '' || o[k] == null ? null : clamp31(o[k])
   return o
