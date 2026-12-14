@@ -7,7 +7,7 @@ App pessoal de finanças: Next.js + SQLite + API REST na LAN. Desenho e plano em
 - `npm run test:parity` — paridade com o app antigo sobre o SEU backup real (veja `docs/cutover.md`)
 - Dados reais ficam em `FINANCEIRO_DATA_DIR` (fora do git).
 
-**Windows:** veja `docs/windows.md` (pré-requisitos, pasta de dados fora do OneDrive, firewall, iniciar com o Windows). `npm run serve` sobe o servidor em qualquer sistema.
+**Windows:** siga `docs/windows.md` (passo a passo ilustrado, com atalhos de dois cliques em `windows/`). `npm run serve` sobe o servidor em qualquer sistema.
 
 ## Rodar na LAN
 
