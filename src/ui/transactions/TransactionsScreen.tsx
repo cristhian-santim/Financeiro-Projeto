@@ -131,6 +131,7 @@ export function TransactionsScreen({ today = localToday(), initialQuery = '', op
           <div className="card empty">
             <h3>Nada por aqui</h3>
             <p>Nenhum lançamento neste período com esses filtros.</p>
+            <p className="mut sm">Esperava ver seus dados? Traga o backup do app antigo em <a href="/dados">Dados → Importar backup</a>.</p>
             <button className="b" onClick={() => setDialog({ id: null, snapshot: null, prefill: { t: 'D' } })}><Icon name="plus" /> Novo lançamento</button>
           </div>
         ) : (
