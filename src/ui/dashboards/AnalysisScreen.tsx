@@ -3,8 +3,8 @@ import { useMemo } from 'react'
 import { formatBRL } from '@/domain/money'
 import { StackedBar } from '@/ui/charts/StackedBar'
 import { MONTHS } from '@/ui/format'
-import { usePeriod } from '@/ui/period/PeriodProvider'
-import { pct, useColors, useSummary } from './hooks'
+import { useYear } from '@/ui/period/PeriodProvider'
+import { pct, useColors, useYearSummary } from './hooks'
 
 const z = (v: number) => (v ? formatBRL(v).replace('R$', '').trim() : '–')
 
@@ -41,8 +41,8 @@ function Block({ type, title, matrix, colors }: { type: 'R' | 'D'; title: string
 
 /** Análise (`pAn`): receitas e despesas por categoria, mês a mês. */
 export function AnalysisScreen() {
-  const { year } = usePeriod()
-  const { data: s } = useSummary({ month: -1 })
+  const year = useYear()
+  const { data: s } = useYearSummary()
   const colors = useColors()
   if (!s) return <div className="card"><p className="mut">Carregando…</p></div>
   if (!Object.keys(s.matrix.D).length && !Object.keys(s.matrix.R).length) return <div className="card empty"><h2>Sem dados em {year}</h2><p className="mut">As análises aparecem assim que houver lançamentos.</p></div>

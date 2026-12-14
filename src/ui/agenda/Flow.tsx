@@ -4,7 +4,7 @@ import { cashFlow } from '@/domain/cashflow'
 import { formatBRL } from '@/domain/money'
 import { ChartCanvas } from '@/ui/charts/ChartCanvas'
 import { MONTHS } from '@/ui/format'
-import { useSummary } from '@/ui/dashboards/hooks'
+import { useYearSummary } from '@/ui/dashboards/hooks'
 import { NO_FILTERS, useTransactions } from '@/ui/transactions/hooks'
 import type { Occ } from './hooks'
 
@@ -15,7 +15,7 @@ export function Flow({ year, month, occs, accDefault, onStep }: Props) {
   const ym = `${year}-${String(month + 1).padStart(2, '0')}`
   const [acc, setAcc] = useState(accDefault)
   const { items: txs } = useTransactions(year, -1, '', NO_FILTERS)
-  const { data: s } = useSummary({ month: -1 })
+  const { data: s } = useYearSummary()
   const opening = acc ? (s?.opening.value ?? 0) : 0
   const flow = useMemo(() => cashFlow({ ym, opening, txs, occs }), [ym, opening, txs, occs])
   const config = useMemo(

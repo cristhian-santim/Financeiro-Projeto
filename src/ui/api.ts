@@ -5,6 +5,8 @@ export class ApiError extends Error {
     this.name = 'ApiError'
   }
 }
+/** O que a tela diz quando uma gravação perde para outra (409 de revisão): o valor otimista volta e a tela recarrega. */
+export const CONFLICT_MESSAGE = 'Alguém alterou este registro; recarregamos.'
 /** 409: alguém (outro app ou outra aba) alterou o registro. A tela deve recarregar e avisar. */
 export class ConflictError extends ApiError {
   constructor(message: string, code = 'conflict') {

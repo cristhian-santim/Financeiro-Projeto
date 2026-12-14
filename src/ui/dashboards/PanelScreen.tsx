@@ -6,18 +6,18 @@ import { ApiError, apiFetch } from '@/ui/api'
 import { Doughnut } from '@/ui/charts/Doughnut'
 import { ChartCanvas } from '@/ui/charts/ChartCanvas'
 import { centsToInput, MONTHS } from '@/ui/format'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useYear } from '@/ui/period/PeriodProvider'
 import { queryKeys } from '@/ui/queryKeys'
 import { useToast } from '@/ui/shell/Toast'
 import { Kpi } from './Kpi'
-import { useColors, useSummary } from './hooks'
+import { useColors, useYearSummary } from './hooks'
 
 type Setting = { key: string; value: Record<string, number>; rev: number }
 
 /** Gráficos do ano (`pPainel`): saldo do ano ou acumulado, receitas, despesas, sobra, mês a mês e roscas por categoria. */
 export function PanelScreen() {
-  const { year } = usePeriod()
-  const { data: s } = useSummary({ month: -1 })
+  const year = useYear()
+  const { data: s } = useYearSummary()
   const colors = useColors()
   const [acc, setAcc] = useState(false)
   const { toast } = useToast()

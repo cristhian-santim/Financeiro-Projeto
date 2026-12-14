@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { sumBy } from '@/domain/aggregates'
 import { formatBRL } from '@/domain/money'
 import { inPeriod } from '@/ui/period/range'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useMonth, usePeriodActions, usePerson, useYear } from '@/ui/period/PeriodProvider'
 import { localToday } from '@/ui/format'
 import { listWorkbook } from '@/ui/data/exportList'
 import { saveBlob } from '@/ui/data/DataScreen'
@@ -22,7 +22,10 @@ type Props = { today?: string; initialQuery?: string; openNew?: 'D' | 'R' }
 
 /** Tela de Lançamentos (`pDiario`): lançamento rápido, filtros, resumo, lista virtualizada, lote e painel de edição. */
 export function TransactionsScreen({ today = localToday(), initialQuery = '', openNew }: Props) {
-  const { year, month, person, setPeriod } = usePeriod()
+  const year = useYear()
+  const month = useMonth()
+  const person = usePerson()
+  const setPeriod = usePeriodActions()
   const { toast } = useToast()
   const [filters, setFilters] = useState<TxFilters>({ ...NO_FILTERS, q: initialQuery })
   const [selected, setSelected] = useState<Set<string>>(new Set())

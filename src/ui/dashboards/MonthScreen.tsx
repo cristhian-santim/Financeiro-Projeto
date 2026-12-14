@@ -7,7 +7,7 @@ import { ApiError, apiFetch } from '@/ui/api'
 import { ChartCanvas } from '@/ui/charts/ChartCanvas'
 import { Doughnut } from '@/ui/charts/Doughnut'
 import { centsToInput } from '@/ui/format'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useMonth, usePerson, useYear } from '@/ui/period/PeriodProvider'
 import { queryKeys } from '@/ui/queryKeys'
 import { useToast } from '@/ui/shell/Toast'
 import { NO_FILTERS, useCategories, useTransactions } from '@/ui/transactions/hooks'
@@ -16,7 +16,9 @@ import { pct, useBudgets, useColors, useSummary } from './hooks'
 
 /** Resumo do mês (`pMes`): real × esperado por categoria (esperado editável) e gastos por dia. */
 export function MonthScreen() {
-  const { year, month, person } = usePeriod()
+  const year = useYear()
+  const month = useMonth()
+  const person = usePerson()
   const { data: s } = useSummary()
   const budgets = useBudgets().data
   const cats = useCategories().data ?? []

@@ -10,7 +10,7 @@ import { ApiError, apiFetch } from '@/ui/api'
 import { ChartCanvas } from '@/ui/charts/ChartCanvas'
 import { centsToInput, fdt, localToday, MONTHS } from '@/ui/format'
 import { PEOPLE } from '@/ui/people'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useMonth, usePeriodActions, usePerson, useYear } from '@/ui/period/PeriodProvider'
 import { queryKeys } from '@/ui/queryKeys'
 import { useToast } from '@/ui/shell/Toast'
 import { NO_FILTERS, useCategories, useTransactions } from '@/ui/transactions/hooks'
@@ -44,7 +44,10 @@ function Why({ m, p, ym, armed, onCount, onCategory }: { m: CardMatch; p: Card; 
 
 /** Cartão (`pCartao`): nova compra, fatura do mês (onde cada cobrança está nas despesas), 12 meses à frente e compras em andamento. */
 export function CardsScreen({ today = localToday() }: { today?: string }) {
-  const { year, month: pm, person, setPeriod } = usePeriod()
+  const year = useYear()
+  const pm = useMonth()
+  const person = usePerson()
+  const setPeriod = usePeriodActions()
   const month = pm < 0 ? +today.slice(5, 7) - 1 : pm
   const ym = `${year}-${String(month + 1).padStart(2, '0')}`
   const idx = ymi(ym)

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatBRL, parseMoney } from '@/domain/money'
 import { ApiError, apiFetch } from '@/ui/api'
 import { centsToInput, localToday, MONTHS } from '@/ui/format'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useMonth, useYear } from '@/ui/period/PeriodProvider'
 import { queryKeys } from '@/ui/queryKeys'
 import { useToast } from '@/ui/shell/Toast'
 import { useCategories } from '@/ui/transactions/hooks'
@@ -17,7 +17,8 @@ type Dev = { id: string; w: string; d: string; t: 'e' | 'p'; v: number; s: strin
 
 /** A receber (`pReceber`): reembolsos do mês e do ano, itens reembolsáveis e os devedores (Bulhões e outros). */
 export function ReceivablesScreen({ today = localToday() }: { today?: string }) {
-  const { year, month: pm } = usePeriod()
+  const year = useYear()
+  const pm = useMonth()
   const month = pm < 0 ? +today.slice(5, 7) - 1 : pm
   const ym = `${year}-${String(month + 1).padStart(2, '0')}`
   const { toast } = useToast()

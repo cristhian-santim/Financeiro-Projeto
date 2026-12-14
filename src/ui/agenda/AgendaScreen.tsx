@@ -5,7 +5,7 @@ import { addDays, effectiveDate, nominalDate, ymf, ymi } from '@/domain/dates'
 import { parseMoney } from '@/domain/money'
 import { apiFetch } from '@/ui/api'
 import { centsToInput, localToday } from '@/ui/format'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useMonth, usePeriodActions, useYear } from '@/ui/period/PeriodProvider'
 import { useCategories } from '@/ui/transactions/hooks'
 import { useToast } from '@/ui/shell/Toast'
 import { Calendar } from './Calendar'
@@ -32,7 +32,9 @@ type Props = { today?: string; initialTab?: Tab; onDownload?: (url: string, file
 
 /** Agenda (`pAgenda`): calendário, próximos e atrasados, fluxo de caixa, itens da fatura e feriados. */
 export function AgendaScreen({ today = localToday(), initialTab = 'cal', onDownload = download }: Props) {
-  const { year, month: pm, setPeriod } = usePeriod()
+  const year = useYear()
+  const pm = useMonth()
+  const setPeriod = usePeriodActions()
   const month = pm < 0 ? +today.slice(5, 7) - 1 : pm
   const ym = `${year}-${String(month + 1).padStart(2, '0')}`
   const [tab, setTab] = useState<Tab>(initialTab)

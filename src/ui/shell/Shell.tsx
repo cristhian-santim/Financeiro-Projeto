@@ -6,6 +6,7 @@ import { Icon, type IconKey } from './Icon'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { PeriodControls } from '@/ui/period/PeriodControls'
+import { PersonFilter } from '@/ui/period/PersonFilter'
 import { GlobalShortcuts } from './GlobalShortcuts'
 import { pageMeta, sectionOf, subtabsOf } from './nav'
 
@@ -25,7 +26,7 @@ export function Shell({ children, badges }: { children: ReactNode; badges?: Reco
       <div id="shell">
         <Sidebar pathname={pathname} badges={badges} open={open} onNavigate={() => setOpen(false)} />
         <div id="main">
-          <Topbar onMenu={() => setOpen(true)}><PeriodControls /></Topbar>
+          <Topbar onMenu={() => setOpen(true)}><PeriodControls /><PersonFilter /></Topbar>
           <div id="bkb" />
           <main id="app">
             {meta && <div className="ph"><div><h2>{meta[0]}</h2><p>{meta[1]}</p></div></div>}

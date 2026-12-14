@@ -1,8 +1,8 @@
 'use client'
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo } from 'react'
 import type { Tx } from '@/domain/types'
-import { ApiError, ConflictError, apiFetch } from '@/ui/api'
+import { ApiError, CONFLICT_MESSAGE, ConflictError, apiFetch } from '@/ui/api'
 import { periodRange } from '@/ui/period/range'
 import { queryKeys } from '@/ui/queryKeys'
 import { useToast } from '@/ui/shell/Toast'
@@ -82,6 +82,25 @@ export function useCategories() {
   return useQuery({ queryKey: queryKeys.categories(), queryFn: () => apiFetch<{ items: CategoryRow[] }>('/categories'), select: (d) => d.items })
 }
 
+type TxPages = InfiniteData<{ items: TxRow[]; nextCursor: string | null }>
+
+/**
+ * Aplica `patch` ao lançamento `id` em todas as listas em cache (atualização otimista) e devolve a função que desfaz.
+ * `null` no patch apaga o campo, como a API (que não devolve campo vazio).
+ */
+export function patchCachedTx(qc: QueryClient, id: string, patch: Record<string, unknown>): () => void {
+  const before = qc.getQueriesData<TxPages>({ queryKey: queryKeys.all.transactions })
+  const apply = (row: TxRow): TxRow => {
+    const next: Record<string, unknown> = { ...row, ...patch }
+    for (const k of Object.keys(patch)) if (patch[k] === null) delete next[k]
+    return next as unknown as TxRow
+  }
+  qc.setQueriesData<TxPages>({ queryKey: queryKeys.all.transactions }, (old) =>
+    old?.pages ? { ...old, pages: old.pages.map((pg) => (pg.items.some((t) => t.id === id) ? { ...pg, items: pg.items.map((t) => (t.id === id ? apply(t) : t)) } : pg)) } : old,
+  )
+  return () => { for (const [key, data] of before) qc.setQueryData(key, data) }
+}
+
 type NewTx = Partial<Omit<TxRow, 'rev'>> & Pick<Tx, 'd' | 'c' | 't' | 'v'>
 const strip = ({ rev: _r, ...t }: TxRow): Omit<TxRow, 'rev'> => t
 
@@ -96,7 +115,7 @@ export function useTxActions(today: string) {
   )
   const fail = useCallback(
     (e: unknown) => {
-      if (e instanceof ConflictError) toast('Este lançamento foi alterado em outro lugar. Atualizei a lista; tente de novo.')
+      if (e instanceof ConflictError) toast(CONFLICT_MESSAGE)
       else toast(e instanceof ApiError || e instanceof Error ? e.message : 'Algo deu errado.')
       void refresh()
     },
@@ -114,15 +133,18 @@ export function useTxActions(today: string) {
     [refresh, fail],
   )
 
+  /** Altera um lançamento. A lista já mostra o novo valor enquanto a API responde; se falhar, o valor antigo volta. */
   const update = useCallback(
     async (row: TxRow, patch: Record<string, unknown>): Promise<TxRow | null> => {
+      await qc.cancelQueries({ queryKey: queryKeys.all.transactions }) // uma busca em voo sobrescreveria o valor otimista
+      const undo = patchCachedTx(qc, row.id, patch)
       try {
         const r = await apiFetch<TxRow>(`/transactions/${encodeURIComponent(row.id)}`, { method: 'PATCH', body: patch, rev: row.rev })
         await refresh()
         return r
-      } catch (e) { fail(e); return null }
+      } catch (e) { undo(); fail(e); return null }
     },
-    [refresh, fail],
+    [qc, refresh, fail],
   )
 
   /** Alterna pago ↔ pendente (o `qst` do app antigo): pago e cancelado viram pendente; pendente, atrasado e parcial viram pago hoje. */

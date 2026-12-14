@@ -2,7 +2,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import type { Cents } from '@/domain/money'
-import { ApiError, ConflictError, apiFetch } from '@/ui/api'
+import { ApiError, CONFLICT_MESSAGE, ConflictError, apiFetch } from '@/ui/api'
 import { queryKeys } from '@/ui/queryKeys'
 import { useToast } from '@/ui/shell/Toast'
 
@@ -59,7 +59,7 @@ export function useAgendaWrite() {
         if (ok) toast(ok)
         return r
       } catch (e) {
-        toast(e instanceof ConflictError ? 'Isto foi alterado em outro lugar. Atualizei a tela; tente de novo.' : e instanceof ApiError || e instanceof Error ? e.message : 'Algo deu errado.')
+        toast(e instanceof ConflictError ? CONFLICT_MESSAGE : e instanceof ApiError || e instanceof Error ? e.message : 'Algo deu errado.')
         void refresh()
         return null
       }

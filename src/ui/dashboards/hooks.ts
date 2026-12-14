@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import type { Budgets } from '@/domain/budget'
 import { apiFetch } from '@/ui/api'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useMonth, useNet, usePerson, useYear } from '@/ui/period/PeriodProvider'
 import { queryKeys } from '@/ui/queryKeys'
 import { useCategories } from '@/ui/transactions/hooks'
 
@@ -20,18 +20,22 @@ export type Summary = {
   payStat: { dp: number; dg: number; rp: number; rg: number; late: number; rlate: number }
 }
 
-/** `GET /summary` do período atual (ano, mês 1–12, pessoa, líquido). Mantém o número anterior na tela enquanto o novo chega. */
-export function useSummary(overrides: { year?: number; month?: number } = {}) {
-  const p = usePeriod()
-  const year = overrides.year ?? p.year
-  const month = 'month' in overrides ? overrides.month! : p.month
-  const params: Record<string, unknown> = { year, ...(month >= 0 ? { month: month + 1 } : {}), ...(p.person ? { person: p.person } : {}), ...(p.net ? { net: 1 } : {}) }
+/** `GET /summary` de um ano e mês (0–11, ou -1 para o ano todo) explícitos; a pessoa e o "líquido" vêm do período. Mantém o número anterior na tela enquanto o novo chega. */
+export function useSummaryFor(year: number, month: number) {
+  const person = usePerson(), net = useNet()
+  const params: Record<string, unknown> = { year, ...(month >= 0 ? { month: month + 1 } : {}), ...(person ? { person } : {}), ...(net ? { net: 1 } : {}) }
   return useQuery({
     queryKey: queryKeys.summary(params),
     queryFn: ({ signal }) => apiFetch<Summary>(`/summary?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`, { signal }),
     placeholderData: keepPreviousData,
   })
 }
+
+/** O resumo do período em exibição (ano e mês da barra superior). */
+export const useSummary = () => useSummaryFor(useYear(), useMonth())
+
+/** O resumo do ano todo do período em exibição: não relê o mês, então não renderiza quando só o mês muda. */
+export const useYearSummary = () => useSummaryFor(useYear(), -1)
 
 type BudgetRow = { ym: string; category: string; v: number; rev: number }
 /** Orçamento inteiro como `{ym: {categoria: centavos}}` mais as linhas (com `rev`). */

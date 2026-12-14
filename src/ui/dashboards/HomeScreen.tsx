@@ -7,18 +7,20 @@ import { apiFetch } from '@/ui/api'
 import { Doughnut } from '@/ui/charts/Doughnut'
 import { ChartCanvas } from '@/ui/charts/ChartCanvas'
 import { MONTHS, localToday } from '@/ui/format'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useMonth, usePerson, useYear } from '@/ui/period/PeriodProvider'
 import { periodRange } from '@/ui/period/range'
 import { queryKeys } from '@/ui/queryKeys'
 import type { TxRow } from '@/ui/transactions/hooks'
 import { Delta, Kpi } from './Kpi'
-import { pct, useColors, useSummary } from './hooks'
+import { pct, useColors, useSummary, useYearSummary } from './hooks'
 
 /** Início (`pHome`): saldo, receitas, despesas, falta pagar, atenção, para onde foi o dinheiro, ano e últimos lançamentos. */
 export function HomeScreen({ today = localToday() }: { today?: string }) {
-  const { year, month, person } = usePeriod()
+  const year = useYear()
+  const month = useMonth()
+  const person = usePerson()
   const { data: s } = useSummary()
-  const yearly = useSummary({ month: -1 })
+  const yearly = useYearSummary()
   const colors = useColors()
   const ym = month >= 0 ? `${year}-${String(month + 1).padStart(2, '0')}` : today.slice(0, 7)
 

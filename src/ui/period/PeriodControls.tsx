@@ -1,11 +1,13 @@
 'use client'
 import { useMemo } from 'react'
 import { MONTHS } from '@/ui/format'
-import { usePeriod } from './PeriodProvider'
+import { useMonth, usePeriodActions, useYear } from './PeriodProvider'
 
 /** Controles de período da barra superior (`topbar` do app antigo): ‹ mês/ano ›, Mês | Ano, Hoje. */
 export function PeriodControls() {
-  const { year, month, setPeriod } = usePeriod()
+  const year = useYear()
+  const month = useMonth()
+  const setPeriod = usePeriodActions()
   const years = useMemo(() => {
     const now = new Date().getFullYear()
     const a = new Set([now - 2, now - 1, now, now + 1, year])

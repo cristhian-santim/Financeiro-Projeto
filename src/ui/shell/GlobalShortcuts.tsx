@@ -1,12 +1,14 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { usePeriod } from '@/ui/period/PeriodProvider'
+import { useMonth, usePeriodActions, useYear } from '@/ui/period/PeriodProvider'
 
 /** Atalhos do app antigo: N novo lançamento, / busca, [ e ] período anterior/próximo, ? ajuda. Ignora campos de texto e Ctrl/Cmd/Alt. */
 export function GlobalShortcuts() {
   const router = useRouter()
-  const { year, month, setPeriod } = usePeriod()
+  const year = useYear()
+  const month = useMonth()
+  const setPeriod = usePeriodActions()
   const cur = useRef({ year, month })
   cur.current = { year, month }
   useEffect(() => {

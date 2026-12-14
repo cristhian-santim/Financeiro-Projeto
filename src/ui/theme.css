@@ -116,3 +116,4 @@ kbd{background:var(--sf2);border:1px solid var(--ln);border-bottom-width:2px;bor
 .ih{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.ih .inm{flex:1 1 220px;font-weight:700;min-width:0}.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px 14px}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut)}.fl input,.fl select{font-weight:400;color:var(--ink)}.fl .lk{align-self:flex-start;padding:2px 0;font-size:12px}
 .sec{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}.sec b{font-size:14px}
+.pf{display:flex;align-items:center;gap:10px}.pf select{width:auto}

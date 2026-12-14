@@ -1,32 +1,13 @@
 'use client'
-import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
-import { ApiError, UnauthorizedError, apiFetch } from '@/ui/api'
+import { apiFetch } from '@/ui/api'
+import { makeClient } from '@/ui/queryClient'
 import { queryKeys } from '@/ui/queryKeys'
 import { applyConfig, type Cfg } from '@/ui/theme'
 import { ToastProvider } from '@/ui/shell/Toast'
 import { PeriodProvider } from '@/ui/period/PeriodProvider'
-
-function toLogin(e: unknown) {
-  if (e instanceof UnauthorizedError && !location.pathname.startsWith('/entrar')) location.href = '/entrar'
-}
-
-function makeClient() {
-  return new QueryClient({
-    queryCache: new QueryCache({ onError: toLogin }),
-    mutationCache: new MutationCache({ onError: toLogin }),
-    defaultOptions: {
-      queries: {
-        // dado "velho" por 15 s; ao voltar para a aba ou reconectar, rebusca (outros apps também gravam)
-        staleTime: 15_000,
-        refetchOnWindowFocus: true,
-        refetchOnReconnect: true,
-        retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status >= 400 && e.status < 500),
-      },
-    },
-  })
-}
 
 /** Aplica tema, cores, densidade e privacidade da configuração salva e acompanha o tema do sistema. */
 function ConfigApplier() {
