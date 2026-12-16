@@ -37,14 +37,30 @@ export function installmentDate(p: Card, o: number): string {
 }
 
 /** A cobrança em `d` ainda não venceu? Com agenda, vale a data efetiva do vencimento da fatura. */
-export const chargeIsFuture = (d: string, ag: AgendaState | null, today: string): boolean =>
-  ag ? effectiveDate(nominalDate(d.slice(0, 7), ag.par.due), 'next', ag.hol) > today : d > today
+export const chargeIsFuture = (d: string, ag: AgendaState | null, today: string, due?: number): boolean =>
+  ag ? effectiveDate(nominalDate(d.slice(0, 7), due ?? ag.par.due), 'next', ag.hol) > today : d > today
+
+/** Um cartão de crédito: dia de fechamento e dia de vencimento da fatura. O principal usa os parâmetros da agenda. */
+export type CardAccount = { id: string; nome: string; close: number; due: number }
+export const MAIN_CARD = 'principal'
+export const isMainCard = (cc?: string | null): boolean => !cc || cc === MAIN_CARD
+
+/** Cartão ao qual a compra pertence (cai no principal se o cartão não existir mais). */
+export const accountOf = (p: Pick<Card, 'cc'>, accts: CardAccount[]): CardAccount | undefined =>
+  accts.find((a) => a.id === (isMainCard(p.cc) ? MAIN_CARD : p.cc)) ?? accts.find((a) => a.id === MAIN_CARD)
+
+/** Data da 1ª cobrança: compra até o fechamento entra na fatura do mês (vence no dia `due`); depois, na do mês seguinte. */
+export function firstChargeDate(purchase: string, close: number, due: number): string {
+  let fy = +purchase.slice(0, 4), fm = +purchase.slice(5, 7)
+  if (+purchase.slice(8, 10) > close && ++fm > 12) { fm = 1; fy++ }
+  return nominalDate(`${fy}-${String(fm).padStart(2, '0')}`, due)
+}
 
 /**
  * Porta do `fill()` do app antigo: para cada cartão, lança as cobranças que faltam (depois do marcador `x`)
  * até o mês-alvo. Devolve os lançamentos novos e o novo marcador `x` de cada cartão (sem alterar a entrada).
  */
-export function materializeCharges(cards: Card[], ag: AgendaState | null, today: string, newId: () => string): { added: Tx[]; x: Record<string, string> } {
+export function materializeCharges(cards: Card[], ag: AgendaState | null, today: string, newId: () => string, dueOf?: (p: Card) => number | undefined): { added: Tx[]; x: Record<string, string> } {
   const nowIndex = ymi(today.slice(0, 7))
   const added: Tx[] = []
   const x: Record<string, string> = Object.fromEntries(cards.map((p) => [p.id, p.x ?? '']))
@@ -58,7 +74,7 @@ export function materializeCharges(cards: Card[], ag: AgendaState | null, today:
       const d = installmentDate(p, o)
       added.push({
         id: newId(), d, s: p.m || p.n === 1 ? p.s : `${p.s} (${o + 1}/${p.n})`, t: 'D', c: p.c, v: cardValueAt(p, i),
-        p: p.id, pe: p.pe || 'Casa', fp: 'crédito', ...(chargeIsFuture(d, ag, today) ? { ps: 'pend' as const } : {}),
+        p: p.id, pe: p.pe || 'Casa', fp: 'crédito', ...(chargeIsFuture(d, ag, today, dueOf?.(p)) ? { ps: 'pend' as const } : {}),
       })
     }
     x[p.id] = ymf(t)

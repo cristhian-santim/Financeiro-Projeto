@@ -6,4 +6,4 @@ import { getLoan } from '@/server/repo/loan'
 
 export const dynamic = 'force-dynamic'
 
-export const GET = (req: Request) => handle(req, () => json(getLoan(getDb(), new URL(req.url).searchParams.get('ref') ?? today())))
+export const GET = (req: Request) => handle(req, () => json(getLoan(getDb(), new URL(req.url).searchParams.get('ref') ?? today(), new URL(req.url).searchParams.get('credor') ?? undefined)))

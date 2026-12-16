@@ -1,6 +1,7 @@
 import { getDb } from '@/server/db'
 import { ifMatch, json } from '@/server/http'
 import { handle, readJson } from '@/server/route'
+import { today } from '@/server/clock'
 import { deleteCard, updateCard } from '@/server/repo/cards'
 
 export const dynamic = 'force-dynamic'
@@ -10,7 +11,7 @@ export const PATCH = (req: Request, { params }: Ctx) =>
   handle(req, async ({ app }) => {
     const id = (await params).id
     if (!req.headers.has('if-match')) ifMatch(req, 0)
-    const c = updateCard(getDb(), app, id, await readJson(req), (rev) => ifMatch(req, rev))
+    const c = updateCard(getDb(), app, id, await readJson(req), (rev) => ifMatch(req, rev), today())
     return json(c, { rev: c.rev })
   })
 

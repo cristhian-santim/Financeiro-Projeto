@@ -96,7 +96,7 @@ describe('Empréstimo', () => {
     act(() => { vi.advanceTimersByTime(3100) })
     expect(screen.queryAllByRole('button', { name: 'Confirmar' })).toHaveLength(0)
   })
-  test('trocar a taxa manda PUT /loan/rate com a rev; o saldo é recalculado', async () => {
+  test('trocar a taxa manda PATCH /loan/credores/principal com a rev; o saldo é recalculado', async () => {
     const { api } = mount(<LoanScreen today={TODAY} />)
     await waitFor(() => expect(screen.getByTestId('loan-balance')).toBeTruthy())
     const before = screen.getByTestId('loan-balance').textContent
@@ -104,8 +104,8 @@ describe('Empréstimo', () => {
     fireEvent.change(rate, { target: { value: '2' } })
     fireEvent.blur(rate)
     await waitFor(() => expect(writes(api)).toHaveLength(1))
-    expect(writes(api)[0]).toMatchObject({ method: 'PUT', path: '/loan/rate', body: { rate: 2 } })
-    expect(writes(api)[0].ifMatch).toBe('"1"')
+    expect(writes(api)[0]).toMatchObject({ method: 'PATCH', path: '/loan/credores/principal', body: { rate: 2 } })
+    expect(writes(api)[0].ifMatch).toBe('"0"')
     await waitFor(() => expect(screen.getByTestId('loan-balance').textContent).not.toBe(before))
   })
 })
@@ -226,5 +226,30 @@ describe('A receber', () => {
     await waitFor(() => expect(writes(api).filter((c) => c.path === '/devs')).toHaveLength(1))
     expect(writes(api).find((c) => c.path === '/devs')!.body).toMatchObject({ w: 'Zé', t: 'e', v: 10000, d: TODAY })
     await waitFor(() => expect(screen.getByTestId('dev-total').textContent).toBe(formatBRL(before + 10000)))
+  })
+})
+
+describe('Vários cartões e credores (tela)', () => {
+  test('Cartão: adicionar um cartão manda PUT /cards/accounts e ele aparece na lista e no formulário da compra', async () => {
+    const { api } = mount(<CardsScreen today={TODAY} />, 11)
+    await screen.findByTestId('accounts-table')
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Cartão da Vitória'), { target: { value: 'Cartão B' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar cartão' }))
+    await waitFor(() => expect(writes(api).find((c) => c.path === '/cards/accounts')).toBeTruthy())
+    const put = writes(api).find((c) => c.path === '/cards/accounts')!
+    expect(put.method).toBe('PUT')
+    expect((put.body as any).items.map((a: any) => a.nome)).toEqual(['Cartão principal', 'Cartão B'])
+    await waitFor(() => expect(within(screen.getByTestId('accounts-table')).getByDisplayValue('Cartão B')).toBeTruthy())
+    expect(screen.getByLabelText('Filtrar por cartão')).toBeTruthy()
+  })
+  test('Empréstimo: adicionar credor manda POST /loan/credores e abre o credor novo', async () => {
+    const { api } = mount(<LoanScreen today={TODAY} />)
+    await screen.findByTestId('lenders-table')
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Banco, Glauco, minha mãe'), { target: { value: 'Banco' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar credor' }))
+    await waitFor(() => expect(writes(api).find((c) => c.path === '/loan/credores')).toBeTruthy())
+    expect(writes(api).find((c) => c.path === '/loan/credores')!.body).toEqual({ nome: 'Banco', rate: 0.5 })
+    await waitFor(() => expect((screen.getByLabelText('Nome do credor') as HTMLInputElement).value).toBe('Banco'))
+    expect(screen.getByTestId('loan-balance').textContent).toBe(formatBRL(0))
   })
 })

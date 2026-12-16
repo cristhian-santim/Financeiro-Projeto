@@ -18,16 +18,16 @@ import { NO_FILTERS, useCategories, useTransactions, useTxActions, type TxFilter
 
 type DialogState = { id: string | null; snapshot: TxRow | null; prefill?: Prefill }
 
-type Props = { today?: string; initialQuery?: string; openNew?: 'D' | 'R' }
+type Props = { today?: string; initialQuery?: string; initialCategory?: string; initialType?: 'D' | 'R' | ''; openNew?: 'D' | 'R' }
 
 /** Tela de Lançamentos (`pDiario`): lançamento rápido, filtros, resumo, lista virtualizada, lote e painel de edição. */
-export function TransactionsScreen({ today = localToday(), initialQuery = '', openNew }: Props) {
+export function TransactionsScreen({ today = localToday(), initialQuery = '', initialCategory = '', initialType = '', openNew }: Props) {
   const year = useYear()
   const month = useMonth()
   const person = usePerson()
   const setPeriod = usePeriodActions()
   const { toast } = useToast()
-  const [filters, setFilters] = useState<TxFilters>({ ...NO_FILTERS, q: initialQuery })
+  const [filters, setFilters] = useState<TxFilters>({ ...NO_FILTERS, q: initialQuery, category: initialCategory, type: initialType })
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [dialog, setDialog] = useState<DialogState | null>(openNew ? { id: null, snapshot: null, prefill: { t: openNew } } : null)
 

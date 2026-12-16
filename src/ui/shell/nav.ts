@@ -38,7 +38,7 @@ const norm = (pathname: string) => pathname.replace(/\/+$/, '') || '/'
 /** Título e subtítulo de cada tela (`PM`/`pageHead` do app antigo). */
 const AJ = ['Ajustes', 'Categorias, revisão, conciliação, dados e ajuda']
 const GR = ['Gráficos', 'Evolução do ano e para onde o dinheiro vai']
-const PD = ['Pessoas e dívidas', 'Reembolsos, devedores e o empréstimo do seu pai']
+const PD = ['Pessoas e dívidas', 'Reembolsos, quem me deve e os empréstimos que eu devo']
 const META: Record<string, [string, string]> = {
   '/inicio': ['Início', 'Resumo do período e o que precisa da sua atenção'],
   '/lancamentos': ['Lançamentos', 'Tudo o que entrou e saiu. Clique em uma linha para editar'],
@@ -55,7 +55,7 @@ export const pageMeta = (pathname: string): [string, string] | null => META[norm
 /** Grupos de sub-abas (`GRP`/`subtabs` do app antigo). */
 const GROUPS: { label: string; href: string }[][] = [
   [{ label: 'Visão do ano', href: '/painel' }, { label: 'Categorias mês a mês', href: '/analise' }],
-  [{ label: 'Reembolsos e devedores', href: '/a-receber' }, { label: 'Empréstimo do pai', href: '/emprestimo' }],
+  [{ label: 'Reembolsos e devedores', href: '/a-receber' }, { label: 'Empréstimos que eu devo', href: '/emprestimo' }],
   [{ label: 'Categorias', href: '/categorias' }, { label: 'Revisão de status', href: '/revisao' }, { label: 'Conciliação', href: '/conciliacao' }, { label: 'Dados e backup', href: '/dados' }, { label: 'Ajuda e atalhos', href: '/ajuda' }],
 ]
 export const subtabsOf = (pathname: string) => {

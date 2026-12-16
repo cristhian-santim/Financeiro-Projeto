@@ -40,7 +40,7 @@ describe('cabeçalho e sub-abas de cada tela (pageHead/subtabs do app antigo)', 
   })
   test('grupos de sub-abas: gráficos, pessoas e dívidas, ajustes', () => {
     expect(subtabsOf('/analise')).toEqual([{ label: 'Visão do ano', href: '/painel' }, { label: 'Categorias mês a mês', href: '/analise' }])
-    expect(subtabsOf('/emprestimo')?.map((t) => t.label)).toEqual(['Reembolsos e devedores', 'Empréstimo do pai'])
+    expect(subtabsOf('/emprestimo')?.map((t) => t.label)).toEqual(['Reembolsos e devedores', 'Empréstimos que eu devo'])
     expect(subtabsOf('/dados/')?.map((t) => t.href)).toEqual(['/categorias', '/revisao', '/conciliacao', '/dados', '/ajuda'])
     expect(subtabsOf('/inicio')).toBeNull()
     expect(subtabsOf('/agenda')).toBeNull()

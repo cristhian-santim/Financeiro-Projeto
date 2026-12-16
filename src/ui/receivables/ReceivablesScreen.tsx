@@ -132,7 +132,7 @@ export function ReceivablesScreen({ today = localToday() }: { today?: string }) 
         </div>
       </div>
 
-      <h3 style={{ margin: '26px 0 12px', fontSize: 17 }}>Bulhões e outros devedores</h3>
+      <h3 style={{ margin: '26px 0 12px', fontSize: 17 }}>Quem me deve</h3>
       <div className="card">
         <h3>Novo registro</h3>
         <div className="row">
@@ -154,6 +154,8 @@ export function ReceivablesScreen({ today = localToday() }: { today?: string }) 
             <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
               <input key={w} defaultValue={w} aria-label="Nome" style={{ maxWidth: 220, fontWeight: 800 }}
                 onBlur={(ev) => { const to = ev.target.value.trim(); if (!to) ev.target.value = w; else if (to !== w) void run(() => apiFetch('/devs/rename', { method: 'POST', body: { from: w, to } })) }} />
+              {e - r === 0 && <span className="tag paid" title="Tudo o que foi emprestado já foi devolvido">Quitado</span>}
+              <button className={`lk ${armed === 'p' + w ? 'dg' : ''}`} title="Apaga a pessoa e todos os registros dela" onClick={() => press('p' + w, () => void run(async () => { for (const x of a) await apiFetch(`/devs/${x.id}`, { method: 'DELETE', rev: x.rev }) }, `${w} removido(a).`))}>{armed === 'p' + w ? 'Confirmar exclusão da pessoa' : 'Excluir pessoa'}</button>
               <div className="kp">
                 <div><span className="mut">Emprestado</span><b>{formatBRL(e)}</b></div>
                 <div><span className="mut">Recebido</span><b>{formatBRL(r)}</b></div>

@@ -42,6 +42,10 @@ export type Card = {
   x?: string
   pe?: string
   vh?: { m: string; v: Cents }[]
+  /** Cartão (conta) da compra; ausente = cartão principal. */
+  cc?: string
+  /** Data original da compra (a 1ª cobrança `d` cai na fatura conforme o fechamento do cartão). */
+  pd0?: string
 }
 
 export type AgendaItem = {

@@ -1,5 +1,6 @@
 'use client'
 import { useMemo } from 'react'
+import Link from 'next/link'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { expectedForPeriod } from '@/domain/budget'
 import { formatBRL, parseMoney } from '@/domain/money'
@@ -73,7 +74,7 @@ export function MonthScreen() {
               <tbody>
                 {rows.map(({ c, real, exp }) => (
                   <tr key={c.n}>
-                    <td><span style={{ color: c.c }}>●</span> {c.n} <span className="mut">{pct(real, D)}%</span>
+                    <td><span style={{ color: c.c }}>●</span> <Link href={`/lancamentos?cat=${encodeURIComponent(c.n)}&t=D`} className="cl" title={`Ver os lançamentos de ${c.n}`} aria-label={`Ver lançamentos de ${c.n}`}>{c.n}</Link> <span className="mut">{pct(real, D)}%</span>
                       {exp ? <div className="bar"><i className={real > exp ? 'o' : ''} style={{ width: `${Math.min(100, (real / exp) * 100)}%` }} /></div> : null}
                     </td>
                     <td className="r">{formatBRL(real)}</td>
