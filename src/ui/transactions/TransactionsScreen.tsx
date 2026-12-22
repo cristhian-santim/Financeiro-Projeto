@@ -1,6 +1,10 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { sumBy } from '@/domain/aggregates'
+import type { CardAccount } from '@/domain/cards'
+import { apiFetch } from '@/ui/api'
+import { queryKeys } from '@/ui/queryKeys'
 import { formatBRL } from '@/domain/money'
 import { inPeriod } from '@/ui/period/range'
 import { useMonth, usePeriodActions, usePerson, useYear } from '@/ui/period/PeriodProvider'
@@ -34,6 +38,8 @@ export function TransactionsScreen({ today = localToday(), initialQuery = '', in
   const { items, loading, loadingMore, stale, error, refetch } = useTransactions(year, month, person, filters)
   const cats = useCategories().data ?? []
   const actions = useTxActions(today)
+  const accountsQ = useQuery({ queryKey: [...queryKeys.all.cards, 'accounts'], queryFn: () => apiFetch<{ items: CardAccount[] }>('/cards/accounts') })
+  const accounts = accountsQ.data?.items ?? []
 
   const colors = useMemo(() => new Map(cats.map((c) => [c.n, c.c])), [cats])
   const counted = useMemo(() => items.filter((t) => t.ps !== 'cancel' && !t.h), [items])
@@ -166,6 +172,8 @@ export function TransactionsScreen({ today = localToday(), initialQuery = '', in
           onDuplicate={(r) => void duplicate(r)}
           onDelete={del}
           ensureCategory={actions.ensureCategory}
+          accounts={accounts}
+          onCard={actions.createOnCard}
         />
       )}
     </>

@@ -1,14 +1,15 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { firstChargeDate, accountOf, MAIN_CARD, type CardAccount } from '@/domain/cards'
 import { parseMoney } from '@/domain/money'
-import { centsToInput } from '@/ui/format'
+import { centsToInput, fdt, MONTHS } from '@/ui/format'
 import { PEOPLE } from '@/ui/people'
 import { Icon } from '@/ui/shell/Icon'
 import type { CategoryRow, TxRow } from './hooks'
 
-export type Prefill = Partial<{ t: 'R' | 'D'; d: string; s: string; c: string; v: string; pe: string }>
+export type Prefill = Partial<{ t: 'R' | 'D'; d: string; s: string; c: string; v: string; pe: string; fp: string; cc: string }>
 type Ps = 'paid' | 'pend' | 'part' | 'cancel'
-type Form = { t: 'R' | 'D'; v: string; s: string; d: string; c: string; nc: string; pe: string; fp: string; ps: Ps; pd: string; pv: string; nt: string }
+type Form = { t: 'R' | 'D'; v: string; s: string; d: string; c: string; nc: string; pe: string; fp: string; ps: Ps; pd: string; pv: string; nt: string; cc: string }
 
 type Props = {
   /** Lançamento em edição; `null` = novo. */
@@ -24,21 +25,29 @@ type Props = {
   onDuplicate: (row: TxRow) => void
   onDelete: (row: TxRow) => void
   ensureCategory: (n: string, t: 'R' | 'D') => Promise<void>
+  /** Cartões cadastrados (fechamento e vencimento de cada um). */
+  accounts?: CardAccount[]
+  /** Cria a compra no cartão; devolve a data da 1ª cobrança (ou null se falhar). */
+  onCard?: (input: Record<string, unknown>) => Promise<{ d: string } | null>
 }
 
 const initial = (row: TxRow | null, pre: Prefill | undefined, defaultDate: string): Form => {
   const base: Form = row
-    ? { t: row.t, v: centsToInput(row.v), s: row.s, d: row.d, c: row.c, nc: '', pe: row.pe || 'Casa', fp: row.fp || '', ps: (row.ps ?? 'paid') as Ps, pd: row.pd || '', pv: row.pv ? centsToInput(row.pv) : '', nt: row.nt || '' }
-    : { t: 'D', v: '', s: '', d: defaultDate, c: '', nc: '', pe: 'Casa', fp: '', ps: 'paid', pd: '', pv: '', nt: '' }
+    ? { t: row.t, v: centsToInput(row.v), s: row.s, d: row.d, c: row.c, nc: '', pe: row.pe || 'Casa', fp: row.fp || '', ps: (row.ps ?? 'paid') as Ps, pd: row.pd || '', pv: row.pv ? centsToInput(row.pv) : '', nt: row.nt || '', cc: MAIN_CARD }
+    : { t: 'D', v: '', s: '', d: defaultDate, c: '', nc: '', pe: 'Casa', fp: '', ps: 'paid', pd: '', pv: '', nt: '', cc: MAIN_CARD }
   return { ...base, ...(pre ?? {}) }
 }
 
 /** Painel lateral para criar/editar (o `drw` do app antigo). */
-export function EditDialog({ row, prefill, defaultDate, categories, today, notify, onClose, onCreate, onUpdate, onDuplicate, onDelete, ensureCategory }: Props) {
+export function EditDialog({ row, prefill, defaultDate, categories, today, notify, onClose, onCreate, onUpdate, onDuplicate, onDelete, ensureCategory, accounts = [], onCard }: Props) {
   const [f, setF] = useState<Form>(() => initial(row, prefill, defaultDate))
   const [busy, setBusy] = useState(false)
   const set = (p: Partial<Form>) => setF((o) => ({ ...o, ...p }))
   const R = f.t === 'R'
+  // despesa nova no crédito não é um lançamento solto: entra na fatura do cartão (mês do vencimento)
+  const toCard = !row && !!onCard && f.t === 'D' && f.fp === 'crédito'
+  const acct = toCard ? accountOf({ cc: f.cc }, accounts) : undefined
+  const first = acct && f.d ? firstChargeDate(f.d, acct.close, acct.due) : ''
   const names = categories.filter((c) => c.t === f.t).map((c) => c.n)
   if (f.c && f.c !== '__new' && !names.includes(f.c)) names.push(f.c)
 
@@ -66,11 +75,20 @@ export function EditDialog({ row, prefill, defaultDate, categories, today, notif
       if (!c) return notify('Dê um nome à nova categoria.')
     }
     if (!c) return notify('Escolha uma categoria.')
+    if (toCard && !f.s.trim()) return notify('Descreva a compra no cartão.')
     const pv = parseMoney(f.pv)
     if (f.ps === 'part' && !(pv !== null && pv > 0 && pv < v)) return notify('No pagamento parcial, informe quanto já foi pago (menos que o valor total).')
     setBusy(true)
     try {
       if (f.c === '__new' && !categories.some((x) => x.t === f.t && x.n === c)) await ensureCategory(c, f.t)
+      if (toCard) {
+        const r = await onCard!({ s: f.s.trim(), c, v, d: f.d, pe: f.pe || 'Casa', n: 1, ...(f.cc !== MAIN_CARD ? { cc: f.cc } : {}) })
+        if (!r) return
+        notify(`Lançado no cartão: entra na fatura de ${MONTHS[+r.d.slice(5, 7) - 1].toLowerCase()} (vence ${fdt(r.d)}).`)
+        if (again) setF(initial(null, { t: f.t, fp: 'crédito', cc: f.cc }, defaultDate))
+        else onClose()
+        return
+      }
       const nt = f.nt.trim()
       const common = { t: f.t, d: f.d, s: f.s.trim(), c, v, pe: f.pe || 'Casa', fp: f.fp }
       // porta do applyPs: pago limpa status e valor parcial; parcial guarda o valor pago; pendente limpa a data de pagamento; cancelado só marca
@@ -128,18 +146,26 @@ export function EditDialog({ row, prefill, defaultDate, categories, today, notif
               </select>
             </label>
           </div>
-          <label>Status
+          {toCard && (
+            <>
+              {accounts.length > 1 && <label>Cartão<select value={acct?.id ?? MAIN_CARD} onChange={(e) => set({ cc: e.target.value })}>{accounts.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}</select></label>}
+              <div className="infobox">
+                Compra no cartão{acct && accounts.length > 1 ? ` (${acct.nome})` : ''}: o gasto entra na fatura{first ? <> de <b>{MONTHS[+first.slice(5, 7) - 1].toLowerCase()}</b>, que vence em <b>{fdt(first)}</b></> : ''}, e é nessa data que ele conta nas despesas. A data da compra ({fdt(f.d)}) fica registrada em Cartão. {acct ? `Fechamento dia ${acct.close}.` : ''}
+              </div>
+            </>
+          )}
+          {!toCard && <label>Status
             <select value={f.ps} onChange={(e) => set({ ps: e.target.value as Ps })}>
               <option value="paid">{R ? 'Recebido' : 'Pago'}</option><option value="pend">Pendente</option><option value="part">Parcial</option><option value="cancel">Cancelado</option>
             </select>
-          </label>
-          {(f.ps === 'paid' || f.ps === 'part') && (
+          </label>}
+          {!toCard && (f.ps === 'paid' || f.ps === 'part') && (
             <div className="two">
               <label>{R ? 'Recebido em' : 'Pago em'}<input type="date" value={f.pd} onChange={(e) => set({ pd: e.target.value })} /></label>
               {f.ps === 'part' && <label>Valor já {R ? 'recebido' : 'pago'}<input inputMode="decimal" value={f.pv} onChange={(e) => set({ pv: e.target.value })} /></label>}
             </div>
           )}
-          <label>Observação<textarea rows={2} placeholder="Opcional" value={f.nt} onChange={(e) => set({ nt: e.target.value })} /></label>
+          {!toCard && <label>Observação<textarea rows={2} placeholder="Opcional" value={f.nt} onChange={(e) => set({ nt: e.target.value })} /></label>}
           {row && (row.it || row.hc || row.sd || row.dv) ? (
             <div className="infobox">
               Veio da planilha{row.it ? <>. Item original: <b>{row.it}</b></> : null}{row.hc ? <>. Categoria no histórico: <b>{row.hc}</b></> : null}

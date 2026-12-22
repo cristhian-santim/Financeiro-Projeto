@@ -133,6 +133,18 @@ export function useTxActions(today: string) {
     [refresh, fail],
   )
 
+  /** Despesa no crédito: vira uma compra no cartão (1 parcela), que gera o lançamento na data de vencimento da fatura. */
+  const createOnCard = useCallback(
+    async (input: Record<string, unknown>): Promise<{ d: string } | null> => {
+      try {
+        const r = await apiFetch<{ card: { d: string } }>('/cards', { method: 'POST', body: input })
+        await Promise.all([refresh(), qc.invalidateQueries({ queryKey: queryKeys.all.cards })])
+        return r.card
+      } catch (e) { fail(e); return null }
+    },
+    [qc, refresh, fail],
+  )
+
   /** Altera um lançamento. A lista já mostra o novo valor enquanto a API responde; se falhar, o valor antigo volta. */
   const update = useCallback(
     async (row: TxRow, patch: Record<string, unknown>): Promise<TxRow | null> => {
@@ -215,5 +227,5 @@ export function useTxActions(today: string) {
     [qc],
   )
 
-  return { create, update, toggleStatus, remove, restore, undoCreate, batch, ensureCategory, refresh, created: (r: TxRow) => `Lançado: ${formatBRL(r.v)} em ${r.c}` }
+  return { create, createOnCard, update, toggleStatus, remove, restore, undoCreate, batch, ensureCategory, refresh, created: (r: TxRow) => `Lançado: ${formatBRL(r.v)} em ${r.c}` }
 }

@@ -271,3 +271,31 @@ describe('edição, status, duplicar e lote', () => {
     expect(screen.getByText('Conflito')).toBeTruthy()
   })
 })
+
+describe('despesa no crédito', () => {
+  const accounts = { items: [{ id: 'principal', nome: 'Cartão principal', close: 15, due: 20 }], rev: 0 }
+  const routes = [
+    ({ path, method }: { path: string; method: string }) => (path === '/cards/accounts' && method === 'GET' ? accounts : undefined),
+    ({ path, method, body }: { path: string; method: string; body: any }) =>
+      path === '/cards' && method === 'POST' ? { card: { id: 'c1', d: body.d.slice(8) > '15' ? '2026-03-20' : '2026-02-20' }, charges: 1 } : undefined,
+  ]
+  test('com Crédito, a compra de 20/02 vai para o Cartão e entra na fatura de março (não vira lançamento solto)', async () => {
+    const api = installMockApi({ tx: [], routes: routes as never })
+    renderScreen(1)
+    fireEvent.click(await screen.findByRole('button', { name: /Novo lançamento/ }))
+    await screen.findByRole('heading', { name: 'Novo lançamento' })
+    const dlg = within(screen.getByRole('dialog'))
+    fireEvent.change(dlg.getByPlaceholderText('0,00'), { target: { value: '50' } })
+    fireEvent.change(dlg.getByPlaceholderText('Ex.: Mercado'), { target: { value: 'Farmácia' } })
+    fireEvent.change(dlg.getByDisplayValue(/^\d{4}-\d{2}-\d{2}$/), { target: { value: '2026-02-20' } })
+    fireEvent.change(dlg.getByLabelText(/Forma de pagamento/), { target: { value: 'crédito' } })
+    expect(await dlg.findByText(/vence em/)).toBeTruthy()
+    expect(dlg.getByText('março')).toBeTruthy()
+    fireEvent.click(dlg.getByRole('button', { name: 'Adicionar' }))
+    await waitFor(() => expect(api.calls.find((c) => c.path === '/cards' && c.method === 'POST')).toBeTruthy())
+    const posts = api.calls.filter((c) => c.method === 'POST')
+    expect(posts.map((c) => c.path)).toEqual(['/cards'])
+    expect(posts[0].body).toMatchObject({ s: 'Farmácia', v: 5000, d: '2026-02-20', n: 1 })
+  })
+})
+
