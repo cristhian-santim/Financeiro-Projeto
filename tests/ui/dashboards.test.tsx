@@ -12,6 +12,7 @@ import { PeriodControls } from '@/ui/period/PeriodControls'
 import { ToastProvider } from '@/ui/shell/Toast'
 import { PanelScreen } from '@/ui/dashboards/PanelScreen'
 import { HomeScreen } from '@/ui/dashboards/HomeScreen'
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/mes' }))
 import { MonthScreen } from '@/ui/dashboards/MonthScreen'
 import { AnalysisScreen } from '@/ui/dashboards/AnalysisScreen'
 import { CategoriesScreen } from '@/ui/dashboards/CategoriesScreen'

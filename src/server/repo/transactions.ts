@@ -64,8 +64,23 @@ export function listQuery(f: TxQuery): { sql: string; params: Record<string, any
     where.push(S[f.status])
   }
   if (f.q) {
-    where.push("lc(s || ' ' || c || ' ' || coalesce(it, '') || ' ' || coalesce(pe, '') || ' ' || coalesce(nt, '')) like @q escape '\\'")
-    p.q = '%' + f.q.toLowerCase().replace(/[\\%_]/g, (c) => '\\' + c) + '%'
+    // cada palavra precisa aparecer (sem acento e sem diferenciar maiúsculas) no texto do lançamento ou no valor
+    // (728,35 · 728.35 · 2.844,91 · R$ 728). O valor é guardado em centavos, então é montado aqui como texto.
+    const text = "norm(s || ' ' || c || ' ' || coalesce(it, '') || ' ' || coalesce(pe, '') || ' ' || coalesce(nt, ''))"
+    const money = "(printf('%d,%02d', v / 100, v % 100) || ' ' || printf('%d.%02d', v / 100, v % 100))"
+    const esc = (x: string) => '%' + x.replace(/[\\%_]/g, (c) => '\\' + c) + '%'
+    const words = f.q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter((w) => w && w !== 'r$')
+    words.forEach((w, i) => {
+      const clauses = [`${text} like @q${i} escape '\\'`]
+      p[`q${i}`] = esc(w.replace(/^r\$/, ''))
+      if (/^r?\$?[\d.,]+$/.test(w)) {
+        const n = w.replace(/^r?\$/, '')
+        // "2.844,91" → "2844,91"; "728.35" continua valendo como decimal com ponto
+        clauses.push(`${money} like @v${i} escape '\\'`)
+        p[`v${i}`] = esc(n.includes(',') ? n.replace(/\./g, '') : n)
+      }
+      where.push(`(${clauses.join(' or ')})`)
+    })
   }
   if (f.cursor) {
     const m = Buffer.from(f.cursor, 'base64url').toString().match(/^(\d{4}-\d{2}-\d{2})\|(\d+)$/)

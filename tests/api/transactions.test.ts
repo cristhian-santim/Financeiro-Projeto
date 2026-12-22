@@ -106,6 +106,28 @@ describe('listar e filtrar', () => {
     expect((await body(await L('?q=vitória&limit=500'))).items).toHaveLength(12)
     expect((await body(await L('?q=moradia&limit=500'))).items).toHaveLength(3)
   })
+  test('q ignora acentos nos dois sentidos e junta palavras (todas precisam aparecer)', async () => {
+    expect((await body(await L('?q=vitoria&limit=500'))).items).toHaveLength(12)
+    const all = (await body(await L('?limit=500'))).items as any[]
+    const t = all.find((x) => /[^\x00-\x7f]/.test(x.pe ?? '') && x.s)!
+    const strip = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const r = (await body(await L(`?q=${encodeURIComponent(strip(t.pe).toUpperCase() + ' ' + strip(t.s.split(' ')[0]))}&limit=500`))).items as any[]
+    expect(r.some((x) => x.id === t.id)).toBe(true)
+    expect((await body(await L('?q=mercado%20moradia&limit=500'))).items).toHaveLength(0)
+  })
+  test('q busca por valor: 728,35 · 728.35 · R$ 728,35 · 2.844,91 (valor guardado em centavos)', async () => {
+    const all = (await body(await L('?limit=500'))).items as any[]
+    const t = all.find((x) => x.v % 100 !== 0 && x.v > 100000)!
+    const reais = Math.floor(t.v / 100), cents = String(t.v % 100).padStart(2, '0')
+    const milhar = reais.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    for (const q of [`${reais},${cents}`, `${reais}.${cents}`, `R$%20${reais},${cents}`, `${milhar},${cents}`]) {
+      const r = (await body(await L(`?q=${encodeURIComponent(decodeURIComponent(q))}&limit=500`))).items as any[]
+      expect(r.some((x) => x.id === t.id), q).toBe(true)
+    }
+    // valor + palavra
+    const r = (await body(await L(`?q=${reais},${cents}%20${encodeURIComponent(t.s.slice(0, 3))}&limit=500`))).items as any[]
+    expect(r.some((x) => x.id === t.id)).toBe(true)
+  })
   test('q com % e _ é tratado como texto', async () => {
     expect((await body(await L('?q=%25'))).items).toHaveLength(0)
   })

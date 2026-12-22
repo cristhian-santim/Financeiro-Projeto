@@ -118,4 +118,3 @@ kbd{background:var(--sf2);border:1px solid var(--ln);border-bottom-width:2px;bor
 .sec{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}.sec b{font-size:14px}
 .pf{display:flex;align-items:center;gap:10px}.pf select{width:auto}
 
-a.cl{color:inherit;font-weight:600;text-decoration:none;border-bottom:1px dashed var(--mut)}a.cl:hover{color:var(--ac);border-color:var(--ac)}

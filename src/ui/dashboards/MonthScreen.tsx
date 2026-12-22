@@ -1,6 +1,6 @@
 'use client'
 import { useMemo } from 'react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { expectedForPeriod } from '@/domain/budget'
 import { formatBRL, parseMoney } from '@/domain/money'
@@ -20,6 +20,8 @@ export function MonthScreen() {
   const year = useYear()
   const month = useMonth()
   const person = usePerson()
+  const router = useRouter()
+  const go = (cat: string) => router.push(`/lancamentos?cat=${encodeURIComponent(cat)}&t=D`)
   const { data: s } = useSummary()
   const budgets = useBudgets().data
   const cats = useCategories().data ?? []
@@ -73,12 +75,12 @@ export function MonthScreen() {
               <thead><tr><th>Categoria</th><th className="r">Real</th><th className="r">Esperado</th><th className="r">Diferença</th></tr></thead>
               <tbody>
                 {rows.map(({ c, real, exp }) => (
-                  <tr key={c.n}>
-                    <td><span style={{ color: c.c }}>●</span> <Link href={`/lancamentos?cat=${encodeURIComponent(c.n)}&t=D`} className="cl" title={`Ver os lançamentos de ${c.n}`} aria-label={`Ver lançamentos de ${c.n}`}>{c.n}</Link> <span className="mut">{pct(real, D)}%</span>
+                  <tr key={c.n} className="tr" role="link" tabIndex={0} title={`Ver os lançamentos de ${c.n}`} aria-label={`Ver lançamentos de ${c.n}`} onClick={() => go(c.n)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) go(c.n) }}>
+                    <td><span style={{ color: c.c }}>●</span> {c.n} <span className="mut">{pct(real, D)}%</span>
                       {exp ? <div className="bar"><i className={real > exp ? 'o' : ''} style={{ width: `${Math.min(100, (real / exp) * 100)}%` }} /></div> : null}
                     </td>
                     <td className="r">{formatBRL(real)}</td>
-                    <td className="r">
+                    <td className="r" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                       {month < 0 ? <span className="mut">{exp ? formatBRL(exp) : '—'}</span> : (
                         <input key={`${ym}-${c.n}-${exp}`} style={{ width: 96, textAlign: 'right' }} defaultValue={exp ? centsToInput(exp) : ''} placeholder="0,00" aria-label={`Esperado ${c.n}`}
                           onBlur={(e) => { if (e.target.value !== (exp ? centsToInput(exp) : '')) save.mutate({ category: c.n, text: e.target.value }) }} />
