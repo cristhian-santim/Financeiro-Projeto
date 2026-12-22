@@ -29,7 +29,7 @@ export function Topbar({ onMenu, children }: { onMenu: () => void; children?: Re
       <label className="srch">
         <Icon name="search" />
         <input
-          placeholder="Buscar lançamentos ( / )"
+          placeholder="Buscar por nome, categoria ou valor ( / )"
           aria-label="Buscar lançamentos"
           onKeyDown={(e) => {
             if (e.key === 'Enter') router.push(`/lancamentos?q=${encodeURIComponent((e.target as HTMLInputElement).value)}`)

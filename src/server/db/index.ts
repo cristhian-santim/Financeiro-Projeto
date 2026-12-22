@@ -36,6 +36,8 @@ function open(file: string): Db {
   sqlite.pragma('busy_timeout = 5000')
   // minúsculas com acento, como o toLowerCase() do app antigo (o lower() do SQLite só trata ASCII)
   sqlite.function('lc', { deterministic: true }, (s) => (s == null ? '' : String(s).toLowerCase()))
+  // busca: minúsculas e sem acento ("vitória" = "vitoria")
+  sqlite.function('norm', { deterministic: true }, (s) => (s == null ? '' : String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()))
   const db = drizzle(sqlite, { schema }) as Db
   migrate(db, { migrationsFolder })
   return db
